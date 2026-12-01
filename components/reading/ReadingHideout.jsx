@@ -86,9 +86,12 @@ export default function ReadingHideout(props) {
 
 // petFeed — 그 반의 펫 먹이 규칙(lib/readingPet.js의 petCareRules — 그 학생이 반에 들어온 날까지 반영한 것 · 끈 반이면 on이 거짓).
 //   먹이를 찾아 떠난 펫은 방석에도 없습니다(책 광장과 같은 판정 — lib/petCare.js의 careAway). 돌아오면 다시 쉽니다.
-function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly, characterOn = true, petOn = false, petFeed = null, fruits = 0, onDisabled, onExit, initialView = null, onLoaded = null, exitLabel = "학생 서재로", hideExitButton = false, hideHeading = false, returnRoom = "classroom" }) {
+function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly, characterOn = true, petOn = false, petFeed = null, fruits = 0, onDisabled, onExit, initialView = null, onLoaded = null, exitLabel = "학생 서재로", hideExitButton = false, hidePanel = false, hideHeading = false, returnRoom = "classroom" }) {
   // Only the two public map rooms can be return destinations. The parent owns
   // navigation; this private room uses the destination solely for its labels.
+  // solo — 선생님이 학생의 방을 둘러볼 때(아지트 보기): 소품 패널을 걷고 방 그림만 화면 가운데에 크게(선생님 요청 · 2026-12-01
+  // "학생 아지트 방문 시 소품은 볼 필요가 없으니 … 화면 한 가운데에"). 본인 방 · 꾸미기에는 쓰지 않습니다.
+  const solo = !!readOnly && !!hidePanel;
   const returnPlace = returnRoom === "plaza" ? "책 광장" : "교실";
   const returnTo = returnRoom === "plaza" ? "책 광장으로" : "교실로";
   const [room, setRoom] = useState(null);
@@ -257,7 +260,8 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
     return () => window.removeEventListener("beforeunload", leave);
   }, [dirty, readOnly]);
 
-  // 나가기 — to: "origin"(들어온 곳 — 포털 · 선생님의 '학생 서재로') 또는 "plaza"(머리의 '광장으로' — 어디서 왔든 책 광장).
+  // 나가기 — to: "origin"(들어온 곳 — 포털 · 머리의 '나가기' · 선생님의 '학생 서재로') 또는 "plaza"(어디서 왔든 책 광장 —
+  // 머리의 단추가 '나가기'(들어온 곳으로)가 되어 지금 이 길을 부르는 단추가 없습니다. 길은 남겨 둡니다).
   // 꾸미던 것이 저장 전이면 먼저 되묻습니다(exitPending). 부모의 onExit에는 "plaza"만 건넵니다(없으면 들어온 곳으로).
   function leaveTo(to) { exitRef.current?.(to === "plaza" ? "plaza" : undefined); }
   function requestExit(to = "origin") {
@@ -479,7 +483,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   const portalLabelY = portal.y > 900 ? "top" : "bottom";
   const portalLabelX = portal.x < 200 ? "start" : portal.x > 1440 ? "end" : "center";
   const portalLit = arranging && selectedUnit === HIDEOUT_PORTAL_UNIT;
-  return <section className={`hideout${editing ? " is-editing" : ""}`} aria-label={`${myName}의 아지트`} aria-busy={saving}>
+  return <section className={`hideout${editing ? " is-editing" : ""}${solo ? " hideout--solo" : ""}`} aria-label={`${myName}의 아지트`} aria-busy={saving}>
     {!(readOnly && hideHeading) && <header className="hideout-heading">
       {/* 제목 위 '이야기가 머무는 작은 방'은 본인 방에만 — 선생님이 학생 방을 볼 때는 걷었습니다(선생님 요청 · 2026년 11월). */}
       <div className="hideout-title">{!readOnly && <p className="hideout-eyebrow">이야기가 머무는 작은 방</p>}<h2>{readOnly || teacherOwn ? `${myName}의 아지트` : "나의 아지트"}</h2></div>
@@ -492,12 +496,13 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
       {/* 꾸미기를 시작한 그 자리에 마치는 단추가 섭니다(선생님 신고 — 한때 '꾸미기 취소 · 꾸미기 완료'가 오른쪽 패널의 소품 카드
           맨 아래에 있어, 패널을 끝까지 굴려야 보였고 꾸미기를 켜면 저장 · 끝내기가 없는 것처럼 보였음). 그 자리로 되돌리지 마세요. */}
       {(!readOnly || (onExit && !hideExitButton)) && <div className="hideout-actions">
-        {/* '아지트 꾸미기' 오른쪽의 '광장으로'(선생님 요청 — 포털만으로는 나가는 길이 안 보였음): 어디서 들어왔든 책 광장으로 갑니다
-            (광장의 아지트 포털 아래에 섬 · 교실로는 그 광장에서 · 들어온 곳으로는 방의 포털로). 두 단추는 같은 크기(.hideout-head-buttons)이고
-            색은 '아지트 꾸미기' 연한 초록 · '광장으로' 연한 살구(선생님 요청 · 2026년 11월 — 한때 진한 초록 · 흰 바탕). */}
+        {/* '아지트 꾸미기' 오른쪽의 **'나가기'**(선생님 요청 · 2026-12-01) — **들어온 곳으로** 돌아갑니다(광장에서 왔으면 책 광장 ·
+            교실에서 왔으면 교실 — 방의 포털과 같은 곳). 한때 이 단추가 '광장으로'였고 어디서 왔든 책 광장으로 갔습니다 — 되돌리려면
+            선생님께 먼저 여쭙니다. 두 단추는 같은 크기(.hideout-head-buttons)이고 색은 '아지트 꾸미기' 연한 초록 · '나가기' 연한 살구
+            (클래스 이름 hideout-to-plaza는 옛 이름 그대로). */}
         {!readOnly && !editing && <div className="hideout-head-buttons">
           <button type="button" className="hideout-edit-start" onClick={() => { movement.stop(); setEditing(true); setNotice(""); }}>아지트 꾸미기</button>
-          {onExit && <button type="button" className="hideout-to-plaza" onClick={() => requestExit("plaza")} disabled={saving} title="책 광장으로 돌아가요">광장으로</button>}
+          {onExit && <button type="button" className="hideout-to-plaza" onClick={() => requestExit()} disabled={saving} title={`${returnTo} 돌아가요`} aria-label={`나가기 — ${returnTo} 돌아가기`}>나가기</button>}
         </div>}
         {!readOnly && editing && <>
           <button type="button" onClick={() => setResetPending(true)} disabled={saving}>모든 소품 기본으로</button>
@@ -580,10 +585,10 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
         차지해 제목과 그림 사이가 벌어졌습니다. 여기서는 비어 있으면 높이가 없고, 알림이 뜨면 그 아래 안내 줄만 내려갑니다(그림은 그대로).
         학생 아지트 보기(읽기 전용)는 알림이 없어 그리지 않습니다. */}
     {!readOnly && <p className="hideout-status" role="status" aria-live="polite">{notice}</p>}
-    <p className="hideout-walk-help">{readOnly ? "학생 본인만 아지트를 꾸밀 수 있어요." : editing ? `방 그림에서 소품이나 포털을 끌어 옮기거나, 누른 뒤 방향키로 한 칸씩 옮겨요. 작은 소품은 책상 · 책장 · 선반 위에도 올려요. 다 꾸몄으면 위쪽의 ‘꾸미기 완료’나 ‘꾸미기 취소’를 누르면 다시 걷거나 포털로 ${returnPlace}에 돌아갈 수 있어요.` : `빈 바닥을 누르거나 방향키로 걸어요. ${petGone ? "펫은 먹이를 찾아 떠나 있어요(책 봄에서 다시 불러요). " : pet ? "펫은 창가에서 쉬어요. " : ""}${onExit ? (returnRoom === "plaza" ? "포털이나 위의 ‘광장으로’로 책 광장에 돌아가요." : "포털로 교실에, 위의 ‘광장으로’로 책 광장에 돌아가요.") : ""}`}</p>
+    <p className="hideout-walk-help">{readOnly ? "학생 본인만 아지트를 꾸밀 수 있어요." : editing ? `방 그림에서 소품이나 포털을 끌어 옮기거나, 누른 뒤 방향키로 한 칸씩 옮겨요. 작은 소품은 책상 · 책장 · 선반 위에도 올려요. 다 꾸몄으면 위쪽의 ‘꾸미기 완료’나 ‘꾸미기 취소’를 누르면 다시 걷거나 포털로 ${returnPlace}에 돌아갈 수 있어요.` : `빈 바닥을 누르거나 방향키로 걸어요. ${petGone ? "펫은 먹이를 찾아 떠나 있어요(책 봄에서 다시 불러요). " : pet ? "펫은 창가에서 쉬어요. " : ""}${onExit ? `포털이나 위의 ‘나가기’로 ${returnPlace}에 돌아가요.` : ""}`}</p>
     </div>
 
-    <section className="hideout-editor" aria-label="아지트 소품">
+    {!solo && <section className="hideout-editor" aria-label="아지트 소품">
       <div className="hideout-editor-heading"><div><h3>{readOnly ? "소품 살펴보기" : "아이템 고르기"}</h3><p>{readOnly ? "종류를 고르면 소품을 크게 볼 수 있어요." : "종류를 고르면 아래에 소품이 보여요."}</p></div></div>
       <div className="hideout-item-groups" role="group" aria-label="아이템 그룹">
         {ITEM_GROUPS.map((group) => <button type="button" key={group.id} data-hideout-group={group.id}
@@ -626,7 +631,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
       })}</div>
       </>}
       </div>
-    </section>
+    </section>}
     </div>
 
     {detail && <ItemDetail item={detail} unlocked={isHideoutItemUnlocked(detail, eligibility)} teacherOwn={teacherOwn} readOnly={readOnly} saving={saving} selected={shownRoom.layout[detail.slot] === detail.id}
