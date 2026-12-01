@@ -17,7 +17,7 @@
 // 학생 — 모둠이 없을 때만 이 화면을 봅니다(자유 구성에서 모둠 고르기).
 //   모둠이 정해지면 곧바로 자기 판으로 들어가므로 여기를 거치지 않습니다.
 // =============================================================
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   subscribeBookGroups,
   subscribeGroupWords,
@@ -59,8 +59,17 @@ export default function BookGroupBoard({
   // 이름 알약을 누르면 그 학생 낱말만 남고, 모둠 카드 여백으로 전체를 봅니다.
   const [focusUid, setFocusUid] = useState(null);
   const [focusRequest, setFocusRequest] = useState(null);
+  const railRef = useRef(null);
 
   useEffect(() => subscribeBookGroups(activity.id, setGroups), [activity.id]);
+
+  // 고른 판의 카드가 왼쪽 목록에서 보이게 굴립니다 — 오른쪽 진행판에서 골랐을 때(선생님 요청 · 2026년 12월)
+  // 왼쪽의 켜진 카드가 화면 밖에 있으면 무엇을 보는 중인지 알 수 없습니다. 이미 보이면 그대로(nearest).
+  useEffect(() => {
+    if (!pickedId) return;
+    const card = [...(railRef.current?.querySelectorAll("[data-board]") ?? [])].find((el) => el.dataset.board === pickedId);
+    card?.scrollIntoView({ block: "nearest" });
+  }, [pickedId]);
 
   // 교사 화면 전용 — 학생 쪽 roster는 항상 빈 배열(권한상 구독 안 함)이라
   // 이 값은 isTeacher 분기(아래) 안에서만 씁니다.
@@ -367,7 +376,7 @@ export default function BookGroupBoard({
       ) : (
         <div className="book-workspace">
           {/* 왼쪽 — 모둠 목록(개별 활동이면 학생 목록) */}
-          <aside className="book-group-rail book-activity-group-rail" aria-label={perStudent ? "학생 목록" : "모둠"}>
+          <aside className="book-group-rail book-activity-group-rail" aria-label={perStudent ? "학생 목록" : "모둠"} ref={railRef}>
             {soloMissingRow}
             {groups.map((g) => {
               // 모둠에 저장된 members는 배정 당시 스냅샷이라, 반에서 빠진
@@ -386,6 +395,7 @@ export default function BookGroupBoard({
                     key={g.id}
                     type="button"
                     className={`book-rail-card book-rail-card--student${on ? " on" : ""}`}
+                    data-board={g.id}
                     onClick={() => pickBoard(g.id)}
                     aria-pressed={on}
                   >
@@ -405,6 +415,7 @@ export default function BookGroupBoard({
                 <div
                   key={g.id}
                   className={`book-rail-card book-activity-group-card${on ? " on" : ""}`}
+                  data-board={g.id}
                 >
                   <button
                     type="button"
@@ -478,6 +489,14 @@ export default function BookGroupBoard({
               colorByRow={perStudent}
               roster={roster}
               onPickStage={(member, stageKey) => pickBoard(member.groupId, member.uid, stageKey)}
+              // 줄을 누르면 그 학생의 판(선생님 요청 · 2026년 12월 — 왼쪽 목록에서 고르는 것과 같게).
+              //   개별 활동 — 그 학생의 판을 가운데에 엽니다(왼쪽 카드도 함께 켜짐)
+              //   모둠 활동 — 모둠 판에서 그 학생의 낱말만 봅니다(다시 누르면 모둠 전체로)
+              // 조각 바의 칸(onPickStage)은 그대로 그 칸까지 짚습니다.
+              onPick={(member) => {
+                if (perStudent) pickBoard(member.groupId);
+                else pickBoard(member.groupId, focusUid === member.uid ? null : member.uid);
+              }}
             />
           )}
         </div>
@@ -524,6 +543,7 @@ function GroupProgress({
   colorByRow = false,
   roster = [],
   onPickStage = null,
+  onPick = null,   // 줄을 누르면 부릅니다(그 줄의 학생) — 없으면 누르는 자리가 아님
 }) {
   const [wordsByGroup, setWordsByGroup] = useState({});
 
@@ -608,14 +628,25 @@ function GroupProgress({
         <ul className="dash-progress-list">
           {rows.map((m) => {
             const absent = absentUids.has(m.uid);
+            const on = !!pickedUid && m.uid === pickedUid;
+            // 줄 어디를 눌러도 그 학생의 판이 열립니다(마우스 — li의 onClick). 줄 안에 조각 바의 단추가
+            // 있어 li를 단추로 만들지 않고, 키보드로는 **이름**이 단추입니다(Tab → Enter).
+            const NameTag = onPick ? "button" : "span";
+            const nameProps = onPick
+              ? {
+                  type: "button",
+                  "aria-pressed": on,
+                  title: `${m.name}의 ${colorByRow ? "판 보기" : "낱말만 보기"}`,
+                  onClick: (e) => { e.stopPropagation(); onPick(m); },
+                }
+              : {};
             return (
               <li
                 key={`${m.groupId}_${m.uid}`}
-                className={`${absent ? "is-absent" : ""}${
-                  pickedUid && m.uid === pickedUid ? " is-picked" : ""
-                }`}
+                className={`${absent ? "is-absent" : ""}${on ? " is-picked" : ""}${onPick ? " is-pickable" : ""}`}
+                onClick={onPick ? () => onPick(m) : undefined}
               >
-                <span className="dash-progress-name">
+                <NameTag className="dash-progress-name" {...nameProps}>
                   <i className="dash-dot" style={{ background: m.color.border }} />
                   {sidOf(m.uid) && (
                     <em className="dash-progress-sid">{sidOf(m.uid)}</em>
@@ -631,7 +662,7 @@ function GroupProgress({
                     )}
                   </span>
                   {absent && <span className="book-absent-chip">결석</span>}
-                </span>
+                </NameTag>
                 <span className="dash-progress-num">
                   {m.filled}/{CELL_COUNT}칸
                   <span className="dash-progress-words"> · 낱말 {m.total}개</span>
@@ -660,7 +691,7 @@ function GroupProgress({
                     <button
                       key={i}
                       type="button"
-                      onClick={() => onPickStage?.(m, cellKey(i))}
+                      onClick={(e) => { e.stopPropagation(); onPickStage?.(m, cellKey(i)); }}
                       aria-label={`${m.name} · ${CONSONANT_LABELS[i]} · 낱말 ${n}개 — 원문 열기`}
                       className={`dash-heat-cell progress-stage-button${
                         m.filled >= CELL_COUNT && i === CELL_COUNT - 1 ? " is-done" : ""
