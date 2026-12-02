@@ -150,7 +150,6 @@ export default function ReadingShop({ classId, user, isTeacher = false, characte
   }
 
   const actorSize = 252 * sceneWidth / SHOP_SCENE.width * 0.9;
-  const merchantHeight = SHOP_MERCHANT.width;   // 정사각형 그림(발이 아래쪽 가운데)
   return <section className="shop" aria-label="소품 상점">
     <header className="shop-heading">
       <div className="shop-title"><p className="shop-eyebrow">책 광장의 작은 가게</p><h2>소품 상점</h2></div>
@@ -169,7 +168,7 @@ export default function ReadingShop({ classId, user, isTeacher = false, characte
       <span className="shop-exit" aria-hidden="true" style={{ left: pct(SHOP_EXIT.x, SHOP_SCENE.width), top: pct(SHOP_EXIT.y, SHOP_SCENE.height), width: pct(SHOP_EXIT.rx * 2, SHOP_SCENE.width), height: pct(SHOP_EXIT.ry * 2, SHOP_SCENE.height) }}><em>책 광장으로</em></span>
       {/* 상인 — 제자리에 서 있습니다. 누르면 그 앞으로 걸어가 이야기합니다 */}
       <button type="button" className={`shop-merchant${near && !talking ? " is-near" : ""}`} disabled={talking}
-        style={{ left: pct(SHOP_MERCHANT.x, SHOP_SCENE.width), top: pct(SHOP_MERCHANT.y, SHOP_SCENE.height), width: pct(SHOP_MERCHANT.width, SHOP_SCENE.width), aspectRatio: `${SHOP_MERCHANT.width}/${merchantHeight}`, zIndex: 100 + SHOP_MERCHANT.y }}
+        style={{ left: pct(SHOP_MERCHANT.x, SHOP_SCENE.width), top: pct(SHOP_MERCHANT.y, SHOP_SCENE.height), width: pct(SHOP_MERCHANT.width, SHOP_SCENE.width), aspectRatio: `${SHOP_MERCHANT.width}/${SHOP_MERCHANT.height}`, zIndex: 100 + SHOP_MERCHANT.y }}
         aria-label={`${SHOP_MERCHANT_NAME}과 이야기하기`} title="이야기하기 (A)"
         onClick={(e) => { e.stopPropagation(); walk.walkTo(SHOP_TALK_SPOT, openTalk); }}>
         <img src={SHOP_ART.merchant} alt="" draggable={false} />

@@ -34,7 +34,7 @@ test("걷는 길 — 곧게 걷다 막히면 그 앞에서 서고, 방향키는 
   const edge = map.reach(SHOP_SPAWN, { x: -200, y: SHOP_SPAWN.y });
   assert.equal(map.walkable(edge.x, edge.y), true);
   // 벽에 붙어 대각선으로 밀면 벽을 따라 미끄러짐
-  const left = map.nearest(60, 700);
+  const left = map.nearest(12, 700);
   const slid = map.step(left, -6, 6);
   assert.equal(slid.x, left.x);
   assert.equal(slid.y, left.y + 6);
