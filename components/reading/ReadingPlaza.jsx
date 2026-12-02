@@ -1664,7 +1664,7 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
               {room.shop && <>
                 <img className="plaza-shop" src={room.shop.src} alt="" draggable={false}
                   style={{ left: pct(room.shop.art.x - room.shop.art.w / 2, PLAZA_W), top: pct(room.shop.art.base - room.shop.art.h, PLAZA_H), width: pct(room.shop.art.w, PLAZA_W), height: pct(room.shop.art.h, PLAZA_H), zIndex: plazaLayer(room.shop.art.base) }} />
-                <button type="button" className={`plaza-sign plaza-sign--shop${shopNear ? " is-near" : ""}${shopEntryOn ? "" : " is-closed"}`}
+                <button type="button" className={`plaza-sign plaza-sign--shop${room.shop.align ? ` plaza-sign--${room.shop.align}` : ""}${shopNear ? " is-near" : ""}${shopEntryOn ? "" : " is-closed"}`}
                   style={{ left: pct(room.shop.sign.x, PLAZA_W), top: pct(room.shop.sign.y, PLAZA_H), zIndex: plazaLayer(room.shop.art.base) + 1 }}
                   onClick={goShop} aria-label={`${room.shop.label} — ${shopEntryOn ? (shopNear ? "들어가기" : "걸어가서 들어가기") : "아직 문을 열지 않았어요"}`}>
                   {room.shop.label}{shopNear && shopEntryOn && <em>A 또는 눌러서 들어가기</em>}

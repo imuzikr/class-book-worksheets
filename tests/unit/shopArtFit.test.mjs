@@ -9,6 +9,7 @@ import {
   CLASSROOM_ROOM, PLAZA_DOOR_ROOM, PLAZA_H, PLAZA_HIDEOUT_ROOM, PLAZA_NEAR, PLAZA_ROOM, PLAZA_SHOP, PLAZA_W, PORTAL_DETOUR_PAD,
   plazaArrival, plazaDetourRoom, plazaPath, plazaPortalAt, plazaPortalClicked, plazaShopAt, plazaShopNear, plazaSpotAt, plazaSpotNear, plazaWalkable,
 } from "../../lib/readingPlazaMap.js";
+import { PLAZA_STALL_OUTLINE, plazaStallPresent } from "../../scripts/plaza-shop-site.mjs";
 import { SHOP_ART, SHOP_BLOCKS, SHOP_EXIT, SHOP_MERCHANT, SHOP_SCENE, SHOP_SPAWN, SHOP_TALK_SPOT, createShopWalkMap } from "../../lib/readingShop.js";
 
 const file = (src) => path.join(path.resolve("public"), src.replace(/^\//, ""));
@@ -27,15 +28,19 @@ test("상점 건물 — 그림의 비율이 놓는 상자와 같고, 투명한 �
   assert.ok(touches(cols.map((c) => [c, info.height - 2])), "아랫변");
   assert.ok(touches(cols.map((c) => [c, 1])), "윗변");
   assert.ok(touches(rows.map((r) => [1, r])) && touches(rows.map((r) => [info.width - 2, r])), "양옆");
-  // 누르는 곳은 그림의 상자, 막힌 자리는 그 안의 아래쪽(지붕 위쪽은 뒤로 지나감)
+  // 누르는 곳은 그림의 상자, 막힌 자리는 그 상자를 조금 넉넉히 덮음(건물 뒤 · 처마 밑에 가려 서지 않게) — 문 앞은 열어 둠
   assert.deepEqual(PLAZA_SHOP.rect, [x - w / 2, base - h, x + w / 2, base]);
-  assert.ok(PLAZA_SHOP.block[1] > PLAZA_SHOP.rect[1] + 40 && PLAZA_SHOP.block[3] <= base && PLAZA_SHOP.block[2] <= PLAZA_SHOP.rect[2]);
+  const [bx0, by0, bx1, by1] = PLAZA_SHOP.block;
+  assert.ok(bx0 <= PLAZA_SHOP.rect[0] && by0 <= PLAZA_SHOP.rect[1] && bx1 >= PLAZA_SHOP.rect[2] && by1 >= base && by1 < PLAZA_SHOP.stand.y);
+  assert.ok(bx1 - PLAZA_SHOP.rect[2] <= 8 && by1 - base <= 8 && PLAZA_SHOP.rect[1] - by0 <= 16, "막힌 자리가 건물보다 많이 넓지 않음");
   assert.ok(PLAZA_SHOP.rect[0] >= 0 && PLAZA_SHOP.rect[2] <= PLAZA_W && PLAZA_SHOP.rect[3] <= PLAZA_H);
   // 문은 그림의 아래쪽 가운데 — 문 앞에 서는 자리는 건물의 가운데 줄, 아랫변 바로 아래
   assert.equal(PLAZA_SHOP.stand.x, x);
   assert.ok(PLAZA_SHOP.stand.y > base && PLAZA_SHOP.stand.y - base <= 24);
-  // 이름표는 지붕 위(건물 상자 안) — 둘째 가판대 앞에 선 캐릭터(발 650 · 키 88)를 가리지 않게 그 아래
-  assert.ok(PLAZA_SHOP.sign.y > 660 && PLAZA_SHOP.sign.y < PLAZA_SHOP.block[1]);
+  // 이름표는 지붕 높이(건물 상자의 위쪽 절반 안) · 가장자리의 건물이라 왼쪽 끝을 맞춤(좁은 화면에서 그림 밖으로 잘리지 않게)
+  assert.ok(PLAZA_SHOP.sign.y > PLAZA_SHOP.rect[1] && PLAZA_SHOP.sign.y < base - h / 2);
+  assert.ok(PLAZA_SHOP.sign.x >= PLAZA_SHOP.rect[0] && PLAZA_SHOP.sign.x < x);
+  assert.equal(PLAZA_SHOP.align, "left");
 });
 
 test("책 광장 — 모든 변형에 같은 상점이 서고, 문 앞까지 길이 이어지며 다른 여는 곳 · 포털과 겹치지 않음", () => {
@@ -44,7 +49,9 @@ test("책 광장 — 모든 변형에 같은 상점이 서고, 문 앞까지 길
     const { stand, rect, block } = room.shop;
     assert.equal(plazaWalkable(stand.x, stand.y, room), true, "문 앞");
     assert.equal(plazaWalkable((block[0] + block[2]) / 2, (block[1] + block[3]) / 2, room), false, "건물 안은 못 지나감");
-    assert.equal(plazaWalkable(stand.x, rect[1] + 30, room), true, "지붕 위쪽 뒤로는 지나감");
+    assert.equal(plazaWalkable(stand.x, rect[1] + 30, room), false, "건물 뒤로는 못 감");
+    assert.equal(plazaWalkable(rect[2] - 6, (rect[1] + rect[3]) / 2, room), false, "오른쪽 처마 · 등불 밑도 못 감");
+    assert.equal(plazaWalkable(rect[2] + 12, (rect[1] + rect[3]) / 2, room), true, "건물 오른쪽은 마당");
     assert.ok(route(room.spawn, stand, room), "처음 서는 자리 → 문 앞");
     for (const spot of room.spots) assert.ok(route(spot.stand, stand, room) && route(stand, spot.stand, room), spot.id);
     for (const gate of room.portals) {
@@ -62,15 +69,35 @@ test("책 광장 — 모든 변형에 같은 상점이 서고, 문 앞까지 길
     for (const spot of room.spots) assert.equal(plazaShopNear(spot.stand, room), null, spot.id);
     assert.equal(plazaShopAt(stand.x, block[3] - 30, room), room.shop);
     assert.equal(plazaSpotAt(stand.x, block[3] - 30, room), null);
-    assert.equal(plazaSpotAt(120, 560, room)?.id, "stall-2");
+    // 상점은 둘째 가판대(보라색 차양)가 있던 자리 — 그 가판대는 없고, 그 자리를 누르면 상점
+    assert.deepEqual(room.spots.map((spot) => spot.id), ["shelf", "stall-1", "stall-3"]);
+    assert.equal(plazaSpotAt(120, 560, room), null);
+    assert.equal(plazaShopAt(120, 560, room), room.shop);
+    // 위의 첫째 가판대와 겹치지 않음
+    const stall1 = room.spots.find((spot) => spot.id === "stall-1");
+    assert.ok(rect[1] > stall1.rect[3], "첫째 가판대 아래");
     // 상점에서 나오면 문 앞에 섬(공유 상수를 고치지 않는 새 좌표)
     const back = plazaArrival(room, "shop");
     assert.deepEqual(back, stand);
     assert.notEqual(back, stand);
   }
   assert.equal(CLASSROOM_ROOM.shop, undefined, "교실에는 상점이 없음");
-  assert.equal(plazaShopAt(295, 800, CLASSROOM_ROOM), null);
+  assert.equal(plazaShopAt(PLAZA_SHOP.art.x, PLAZA_SHOP.art.base - 30, CLASSROOM_ROOM), null);
   assert.equal(plazaShopNear(PLAZA_SHOP.stand, CLASSROOM_ROOM), null);
+});
+
+test("광장 배경 — 둘째 가판대(보라색 차양)는 지워져 있고, 그 자리는 상점 건물의 상자 안", async () => {
+  const { data, info } = await sharp(file(PLAZA_ROOM.art)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([info.width, info.height], [PLAZA_W, PLAZA_H]);
+  assert.equal(plazaStallPresent({ data, width: info.width, channels: info.channels }), false, "가판대가 남아 있음 — node scripts/plaza-shop-site.mjs");
+  // 지운 자리는 밝은 살구색 맨바닥(가판대의 나무 · 차양 색이 아님)
+  for (const [x, y] of [[60, 545], [110, 525], [120, 600], [120, 650], [190, 660], [225, 570]]) {
+    const i = (y * info.width + x) * info.channels;
+    assert.ok(data[i] > 225 && data[i + 1] > 180 && data[i + 2] > 135, `${x},${y}: ${data[i]},${data[i + 1]},${data[i + 2]}`);
+  }
+  // 가판대가 있던 자리는 건물이 덮음 — 둘레의 점이 모두 건물의 막힌 자리 안(1px 여유)
+  const [bx0, by0, bx1, by1] = PLAZA_SHOP.block;
+  for (const [x, y] of PLAZA_STALL_OUTLINE) assert.ok(x >= bx0 - 2 && x <= bx1 + 1 && y >= by0 && y <= by1, `${x},${y}`);
 });
 
 test("포털을 비켜 가는 길 — 상점 · 가판대로 가는 길이 교실 포털 위를 지나지 않음(지나가다 교실로 넘어가지 않게)", () => {
@@ -88,8 +115,8 @@ test("포털을 비켜 가는 길 — 상점 · 가판대로 가는 길이 교�
     }
     return false;
   };
-  // 포털의 오른쪽에서 상점 문 앞으로 — 곧은 길은 포털을 밟지만, 비켜 가는 방에서는 밟지 않음
-  const from = { x: gate.x + 220, y: gate.y }, to = { x: gate.x - 110, y: gate.y };
+  // 포털의 오른쪽에서 왼쪽으로 — 곧은 길은 포털을 밟지만, 비켜 가는 방에서는 밟지 않음
+  const from = { x: gate.x + 220, y: gate.y }, to = { x: gate.x - 84, y: gate.y - 10 };
   assert.equal(crosses(from, plazaPath(from, to, room)), true, "본래의 방에서는 곧게 가로지름(그래서 비켜 가는 방이 필요)");
   for (const [a, b] of [[from, to], [from, room.shop.stand], [room.spawn, room.shop.stand], [room.shop.stand, room.spawn], [{ x: 700, y: 700 }, room.shop.stand]]) {
     const detour = plazaDetourRoom(room, a, b);

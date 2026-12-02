@@ -20,6 +20,8 @@
 // 바닥 가구로 바뀌어(scripts/prepare-hideout-furniture.mjs) 묶음의 그 그림은 건너뛰고, 아지트 배경은 구울 때 오른쪽 벽의 문을
 // 지웁니다(scripts/hideout-furniture-art.mjs의 removeHideoutDoor — 선생님 요청). 그래서 이 스크립트를 다시 돌려도 문 · 옛 소품이
 // 돌아오지 않습니다.
+// 2026년 12월 — 광장 배경도 구울 때 둘째 가판대(보라색 차양)를 지웁니다(scripts/plaza-shop-site.mjs의 removePlazaStall — 선생님 요청:
+// 그 자리에 소품 상점). 옛 문 있는 광장(plaza-door)은 앱이 쓰지 않아 그대로 둡니다.
 // 끝나면 public/reading-hideout/manifest.json의 파일 목록(크기 · SHA-256)을 새로 씁니다 — 시험이 그 값을 봅니다.
 // 펫 성장 그림 · 알은 scripts/prepare-pet-art.mjs로 따로 넣습니다(public/reading-pets).
 // 걷는 그림(sprites/) · 쉬는 펫(pets/)은 묶음에서도 예전 파일 그대로라 건드리지 않습니다.
@@ -31,10 +33,12 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { FLOOR_FURNITURE, RETIRED_ITEM_FOLDERS, WEBP_ALPHA, WEBP_OPAQUE, removeHideoutDoor } from "./hideout-furniture-art.mjs";
+import { removePlazaStall } from "./plaza-shop-site.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const PUBLIC = path.join(ROOT, "public");
 const HIDEOUT_BACKGROUND = "reading-hideout/background.png";
+const PLAZA_BACKGROUND = "reading-plaza/plaza.png";
 const retired = (rel) => RETIRED_ITEM_FOLDERS.some((folder) => rel.startsWith(`reading-hideout/items/${folder}/`));
 const AREAS = ["reading-hideout", "reading-plaza"];
 
@@ -92,6 +96,12 @@ for (const job of jobs) {
     // 아지트 배경 — 굽기 전에 오른쪽 벽의 문을 지웁니다(무손실 원본에서)
     const { data, info } = await image.removeAlpha().raw().toBuffer({ resolveWithObject: true });
     image = sharp(removeHideoutDoor({ data, width: info.width, height: info.height, channels: info.channels }),
+      { raw: { width: info.width, height: info.height, channels: info.channels } });
+  }
+  if (job.rel === PLAZA_BACKGROUND) {
+    // 광장 배경 — 굽기 전에 둘째 가판대(보라색 차양)를 지웁니다. 그 자리에는 소품 상점 건물을 화면이 따로 얹습니다
+    const { data, info } = await image.removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    image = sharp(removePlazaStall({ data, width: info.width, height: info.height, channels: info.channels }),
       { raw: { width: info.width, height: info.height, channels: info.channels } });
   }
   const webp = job.opaque ? image.removeAlpha().webp(WEBP_OPAQUE) : image.webp(WEBP_ALPHA);

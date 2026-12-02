@@ -37,19 +37,20 @@ test("개인 아지트 입구 — 교실과 아지트가 모두 켜진 교실·�
   assert.equal(Object.isFrozen(CLASSROOM_HIDEOUT_ROOM.portals), true);
 });
 
-test("광장 — 문 없는 배경의 왼쪽 아래(소품 상점의 오른쪽)는 교실 포털, 책꽂이 오른쪽 빈 가장자리는 아지트 포털", () => {
+test("광장 — 문 없는 배경의 왼쪽 아래(소품 상점의 아래쪽)는 교실 포털, 책꽂이 오른쪽 빈 가장자리는 아지트 포털", () => {
   const room = PLAZA_HIDEOUT_ROOM;
   const classroomGate = room.portals.find((gate) => gate.to === "classroom");
   const hideoutGate = room.portals.find((gate) => gate.to === "hideout");
   assert.equal(room.art, "/reading-plaza/plaza.webp");
   assert.deepEqual(room.floor, PLAZA_ROOM.floor, "사라진 문의 장애물도 제거");
   assert.deepEqual(room.rects, PLAZA_ROOM.rects, "못 가는 곳은 소품 상점 건물 하나 — 모든 광장 변형이 같음");
-  assert.deepEqual(room.spots, PLAZA_ROOM.spots, "둘째 가판대 앞을 포함해 원래 클릭 영역과 서는 위치 복원");
+  assert.deepEqual(room.spots, PLAZA_ROOM.spots, "모든 광장 변형이 같은 여는 곳(책꽂이 · 가판대 둘)");
   assert.deepEqual({ x: classroomGate.x, y: classroomGate.y }, PLAZA_PORTAL);
   assert.deepEqual({ x: hideoutGate.x, y: hideoutGate.y }, PLAZA_HIDEOUT_PORTAL);
-  // 소품 상점을 왼쪽 아래에 지으며 포털을 그 오른쪽으로 옮겼다(선생님 결정 · 2026년 12월) — 그래도 마당의 왼쪽 아래
-  assert.ok(classroomGate.x < PLAZA_W / 3 && classroomGate.y > PLAZA_H * .8, "교실은 왼쪽 아래");
-  assert.ok(classroomGate.x - classroomGate.ring.rx > room.shop.rect[2], "포털의 금빛 테는 상점 건물과 겹치지 않음");
+  // 교실 포털은 원래 자리(선생님 요청 · 2026년 12월 — 소품 상점은 그 위, 둘째 가판대가 있던 자리)
+  assert.deepEqual(PLAZA_PORTAL, { x: 254, y: 810 });
+  assert.ok(classroomGate.x < PLAZA_W / 4 && classroomGate.y > PLAZA_H * .8, "교실은 왼쪽 아래");
+  assert.ok(classroomGate.y - classroomGate.ring.ry > room.shop.rect[3], "포털의 금빛 테는 상점 건물과 겹치지 않음");
   assert.ok(hideoutGate.x > PLAZA_W * .7 && hideoutGate.y < PLAZA_H / 3, "아지트는 오른쪽 위");
   assert.ok(hideoutGate.art.x - hideoutGate.art.w / 2 >= 1125 && hideoutGate.art.y - hideoutGate.art.h / 2 > 205, "책꽂이 앞면에 포털을 겹치지 않음");
   for (const gate of [classroomGate, hideoutGate]) {
@@ -77,11 +78,11 @@ test("광장 — 포털의 보이는 테만 눌리며 옛 문과 옛 포털 위�
     assert.equal(plazaPortalClicked(gate.x + gate.ring.rx + 1, gate.y, room), null);
     assert.equal(plazaPortalClicked(gate.x, gate.y - gate.ring.ry - 1, room), null);
   }
-  // 옛 문 · 옛 포털 자리 — 지금은 소품 상점 건물이 서 있다(걸을 수 없음). 포털의 클릭 상자는 남아 있지 않다.
-  for (const [x, y] of [[169, 720], [180, 740], [254, 650], [382, 823], [254, 810]]) {
+  // 옛 문 자리 · 포털을 잠깐 옮겨 두었던 자리(510,810) — 포털의 클릭 상자는 남아 있지 않다.
+  for (const [x, y] of [[169, 720], [180, 740], [254, 650], [382, 823], [510, 810]]) {
     assert.equal(plazaPortalClicked(x, y, room), null, `옛 문·포털 ${x},${y}`);
   }
-  assert.equal(plazaWalkable(254, 650, room), true, "둘째 가판대 앞은 그대로 마당");
+  assert.equal(plazaWalkable(254, 650, room), true, "상점 건물의 오른쪽은 그대로 마당");
   assert.equal(plazaPortalAt(PLAZA_HIDEOUT_PORTAL, PLAZA_DOOR_ROOM), null, "아지트를 끄면 그 자리는 빈 바닥");
   assert.equal(plazaPortalClicked(PLAZA_HIDEOUT_PORTAL.x, PLAZA_HIDEOUT_PORTAL.y, PLAZA_DOOR_ROOM), null);
 });
