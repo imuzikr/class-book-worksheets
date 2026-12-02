@@ -45,7 +45,7 @@ import { useRewardCelebration } from "@/lib/useRewardCelebration";
 import { useClassMembers } from "@/lib/useClassRoster";
 import { IconLogo, IconBook, IconTrophy, IconSettings } from "./StatusIcons";
 import { ensureReadingPet, READING_PET_EVENT, saveReadingCharacter, subscribeMyReadingCharacter, subscribeMyReadingLevel, subscribeMyReadingPet } from "@/lib/data/reading";
-import { kstToday, readingEnabled, readingTopOn, fruitBasketOn } from "@/lib/reading";
+import { kstToday, readingEnabled, readingTopOn, fruitBasketOn, hideoutOn } from "@/lib/reading";
 import { characterChoiceEnabled, TEACHER_OUTFIT_LEVEL } from "@/lib/readingCharacter";
 import { petCareRules, petEnabled, petPreviewOn } from "@/lib/readingPet";
 import { readWelcome, welcomePending, WELCOME_EVENT } from "@/lib/readingWelcome";
@@ -171,6 +171,8 @@ export default function TopNav({ active, growthEnabled = false, rankingOn = true
   const [characterOn, setCharacterOn] = useState(false);
   // 과일 바구니 — 관리자 설정에서 끄면 떠 있는 동그라미의 '과일 바구니'를 가립니다(교사 · 학생 모두).
   const [fruitOn, setFruitOn] = useState(true);
+  // 글냥 지갑 — 개인 아지트를 켠 반의 학생에게만 동그라미의 '글냥 지갑' 행성을 세웁니다(lib/geulnyang.js · 선생님은 지갑이 없음)
+  const [walletOn, setWalletOn] = useState(false);
   // 상단바 가운데 '독서 TOP 3' — 책 봄 성장 기능이 켜지고 관리자 설정의 '독서 TOP 3'를 끄지 않은 반에서만
   // (리더보드 스위치와는 따로 — 선생님 요청, lib/reading.js의 readingTopOn)
   const [topOn, setTopOn] = useState(false);
@@ -186,6 +188,7 @@ export default function TopNav({ active, growthEnabled = false, rankingOn = true
   useEffect(() => {
     setCharacterOn(false);
     setFruitOn(true);
+    setWalletOn(false);
     setTopOn(false);
     setTopCharacters(false);
     setPetOn(false);
@@ -198,6 +201,7 @@ export default function TopNav({ active, growthEnabled = false, rankingOn = true
     const off = subscribeClass(hubClassId, (c) => {
       feedClassroomMove(hubClassId, c);
       setFruitOn(fruitBasketOn(c));
+      setWalletOn(!admin && !!c && !c.archived && readingEnabled(c) && hideoutOn(c));
       setTopOn(!!c && !c.archived && readingTopOn(c));
       setTopCharacters(!!c && characterChoiceEnabled(c));
       setCharacterOn(!!c && readingEnabled(c) && characterChoiceEnabled(c));
@@ -562,6 +566,7 @@ export default function TopNav({ active, growthEnabled = false, rankingOn = true
         lifted={admin && !!broadcast}
         libraryOnly={hubLibraryOnly({ readingOpen })}
         badgesOn={!!readingOpen}
+        walletOn={walletOn}
         noticeClassName={admin ? noticeClassName : ""}
         noticeMemberCount={admin ? noticeMemberCount : 0}
       />

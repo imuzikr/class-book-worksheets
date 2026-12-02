@@ -53,7 +53,8 @@ test("책 봄에서는 '독서로 검색 · 성장·뱃지'(선생님은 '공지
   // 판정은 책 봄이 열려 있는가 하나뿐입니다.
   assert.equal(hubLibraryOnly({ readingOpen: true, isTeacher: false, booksOn: false, rankingOn: false }), true);
   // '공지 보내기'(선생님만 · 한때 책 광장 · 교실 맵 위의 '공지사항' 단추)는 책 봄에서도 켜 둡니다(선생님 요청)
-  const keys = ["msg", "notice", "library", "badges", "attend", "classes", "fruit", "report"];
+  // '글냥 지갑'(학생만 · 2026년 12월)도 책 봄의 화폐라 책 봄에서 켜 둡니다
+  const keys = ["msg", "notice", "library", "badges", "wallet", "attend", "classes", "fruit", "report"];
   assert.deepEqual(keys.filter((k) => hubItemOff(k, true)), ["msg", "attend", "classes", "fruit", "report"]);
   assert.deepEqual(keys.filter((k) => hubItemOff(k, false)), []);
 });

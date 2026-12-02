@@ -797,3 +797,7 @@ button.msgr-receipt:hover { color: var(--text-sub); }
 .raft-mate-list .raft-mate-mark { width: 20px; height: 20px; line-height: 20px; font-size: 11px; }
 .raft-mate-list .raft-mate-marks { gap: 3px; }
 .raft-mate-list .raft-mate-chars { text-align: left; }
+
+/* 글냥 지갑 행성의 그림(도트 돈주머니 — 선생님이 주신 그림을 작게). 책 봄 밖에서 꺼진 행성처럼 흐려질 때도 함께 흐려집니다. */
+.hub-wallet-pic { width: 30px; height: 30px; image-rendering: pixelated; }
+.hub-center-badge .hub-wallet-pic { width: 22px; height: 22px; }

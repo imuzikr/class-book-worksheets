@@ -65,7 +65,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { HUB_BADGES_KEY, HUB_DISC, HUB_DRAG_MIN, HUB_LIBRARY_KEY, HUB_NOTICE_KEY, cleanHubPos, hubItemOff, hubOrbit, hubPlacement, hubPosFromPoint } from "@/lib/hubPlace";
+import { HUB_BADGES_KEY, HUB_DISC, HUB_DRAG_MIN, HUB_LIBRARY_KEY, HUB_NOTICE_KEY, HUB_WALLET_KEY, cleanHubPos, hubItemOff, hubOrbit, hubPlacement, hubPosFromPoint } from "@/lib/hubPlace";
 import { onReadingBadgesRequest, readingBadgesSnapshot, subscribeReadingBadges, takeReadingBadgesRequest } from "@/lib/readingBadgeBridge";
 import {
   subscribeOwnClasses,
@@ -109,9 +109,14 @@ function BadgesLoading() {
 function NoticeLoading() {
   return <PanelLoading title="공지 보내기" />;
 }
+function WalletLoading() {
+  return <PanelLoading title="글냥 지갑" />;
+}
 const SchoolLibraryPanel = dynamic(() => import("./reading/SchoolLibrarySearch"), { ssr: false, loading: LibraryLoading });
 const ReadingBadgePanel = dynamic(() => import("./reading/ReadingBadgePanel"), { ssr: false, loading: BadgesLoading });
 const NoticeSendPanel = dynamic(() => import("./NoticeSendPanel"), { ssr: false, loading: NoticeLoading });
+// 글냥 지갑(학생 — 책 봄의 화폐 · lib/geulnyang.js) — 같은 틀의 창
+const GeulnyangWalletPanel = dynamic(() => import("./reading/GeulnyangWalletPanel"), { ssr: false, loading: WalletLoading });
 
 function FruitBasketPic({ show }) {
   if (!show) return <span className="hub-basket-pic" />;
@@ -126,6 +131,8 @@ const ICONS = {
   library: () => <IconLibrarySearch size={28} />,
   badges: () => <IconGrowthBadge size={28} />,
   notice: () => <IconMegaphone size={28} />,
+  // 글냥 지갑 — 선생님이 주신 도트 돈주머니(public/reading-hideout/geulnyang/wallet.webp · 128px을 작게)
+  wallet: () => <img className="hub-wallet-pic" src="/reading-hideout/geulnyang/wallet.webp" alt="" width={30} height={30} draggable={false} />,
   fruit: ({ show }) => <FruitBasketPic show={show} />,
   report: () => <IconReport size={26} />,
 };
@@ -152,16 +159,22 @@ const TEACHER_ITEMS = [
 // 성장·뱃지 — 책 봄이 열려 있을 때만 '독서로 검색' 다음 자리에 섭니다(badgesOn). 창은 메신저처럼(ReadingBadgePanel).
 const BADGE_ITEM_STUDENT = { key: HUB_BADGES_KEY, label: "성장·뱃지", hint: "모은 뱃지와 다음 목표를 봐요" };
 const BADGE_ITEM_TEACHER = { key: HUB_BADGES_KEY, label: "성장·뱃지", hint: "고른 학생이 모은 뱃지와 다음 목표를 봐요" };
+// 글냥 지갑 — 학생에게만, 개인 아지트를 켠 반에서만(walletOn). '독서로 검색'(책 봄에서는 '성장·뱃지') 다음 자리에 섭니다.
+const WALLET_ITEM = { key: HUB_WALLET_KEY, label: "글냥 지갑", hint: "모은 글냥과 쓴 내역을 봐요" };
+function withWalletItem(list) {
+  const at = Math.max(list.findIndex((it) => it.key === HUB_BADGES_KEY), list.findIndex((it) => it.key === HUB_LIBRARY_KEY));
+  return at < 0 ? [...list, WALLET_ITEM] : [...list.slice(0, at + 1), WALLET_ITEM, ...list.slice(at + 1)];
+}
 function withBadgeItem(list, item) {
   const at = list.findIndex((it) => it.key === HUB_LIBRARY_KEY);
   return at < 0 ? [...list, item] : [...list.slice(0, at + 1), item, ...list.slice(at + 1)];
 }
 
 // 창 이름 — 동그라미(창이 떠 있는 동안 ×)의 '○○ 닫기'
-const PANEL_NAMES = { msg: "메신저", library: "독서로 검색", badges: "성장·뱃지", notice: "공지 보내기" };
+const PANEL_NAMES = { msg: "메신저", library: "독서로 검색", badges: "성장·뱃지", notice: "공지 보내기", wallet: "글냥 지갑" };
 // 바깥 빈 곳을 누르면 닫히는 창 — 메신저만 빼고(대화를 띄워 둔 채 뒤 화면을 보며 답하는 창). 공지 보내기의 쓰던 글은 창을
 // 닫아도 남습니다(NoticeSendPanel의 drafts).
-const OUTSIDE_CLOSE_PANELS = [HUB_LIBRARY_KEY, HUB_BADGES_KEY, HUB_NOTICE_KEY];
+const OUTSIDE_CLOSE_PANELS = [HUB_LIBRARY_KEY, HUB_BADGES_KEY, HUB_NOTICE_KEY, HUB_WALLET_KEY];
 // 독서로 검색 · 성장·뱃지 · 공지 보내기 창을 바깥 누르기로 닫을 때 '바깥이 아닌 것' — 그 위에 뜬 창(뱃지 상세 · 펫 창 · 캐릭터 창 …)과
 // 그 창의 배경입니다. 배경을 눌러 뱃지 상세만 닫았는데 그 아래의 성장·뱃지 창까지 함께 닫히면 안 됩니다.
 const PANEL_OUTSIDE_KEEP = ".modal-backdrop, .reading-modal-backdrop, dialog, [role='dialog'], [role='alertdialog']";
@@ -169,11 +182,11 @@ const PANEL_OUTSIDE_KEEP = ".modal-backdrop, .reading-modal-backdrop, dialog, [r
 // 책 봄에서 꺼진 행성의 말(libraryOnly) — 가운데 해 · 행성 툴팁 · 아무것도 안 가리킬 때의 해
 const OFF_HINT = "책 봄에서는 쓸 수 없어요";
 const OFF_TITLE = "책 봄에서는 쓸 수 없어요 — 책 봄 밖의 화면(책방 · 리더보드 등)에서 열 수 있어요";
-const LIBRARY_ONLY_HINT = "책 봄에서는 독서로 검색 · 성장·뱃지만 열려요";
+const LIBRARY_ONLY_HINT = "책 봄에서는 색이 있는 것만 열려요";
 // 선생님은 '공지 보내기'까지 셋 — 이름을 다 적으면 가운데 해(116px)에서 넘쳐, 회색이 아닌 행성이 열린다고 말합니다
 const LIBRARY_ONLY_HINT_TEACHER = "책 봄에서는 색이 있는 것만 열려요";
 // 동그라미의 이름(읽어 주는 기기 · 툴팁) — 책 봄에서 열리는 것
-const READING_OPEN_STUDENT = "독서로 검색 · 성장·뱃지";
+const READING_OPEN_STUDENT = "독서로 검색 · 성장·뱃지 · 글냥 지갑";
 const READING_OPEN_TEACHER = "독서로 검색 · 성장·뱃지 · 공지 보내기";
 // 성장·뱃지 자료가 아직 없을 때(교사가 학생을 안 고름 · 학생 화면은 잠깐 불러오는 중)
 const BADGES_WAIT_TEACHER = "학생 명단에서 학생을 고르면 열려요";
@@ -220,7 +233,8 @@ function ChatIcon({ size = 26 }) {
 // 공지는 메신저 창에서 고른 반이 아니라 늘 이 반으로 갑니다. 반 공지를 보내는 길은 이 행성 하나입니다(상단바 📢는 걷음).
 // 교사의 메신저는 이와 따로 **창 맨 위에서 반을 고릅니다**(chatClassId) —
 // 어느 화면에서든 원하는 반과 대화하고, 공부방의 반은 안 바뀝니다.
-export default function FloatingHub({ classId: pageClassId, user, isTeacher, fruitOn = true, lifted = false, libraryOnly = false, badgesOn = false, noticeClassName = "", noticeMemberCount = 0 }) {
+// walletOn — [학생] 개인 아지트를 켠 반이면 참(TopNav가 넘김) — '글냥 지갑' 행성을 세웁니다.
+export default function FloatingHub({ classId: pageClassId, user, isTeacher, fruitOn = true, lifted = false, libraryOnly = false, badgesOn = false, walletOn = false, noticeClassName = "", noticeMemberCount = 0 }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   // 동그라미 자리에서 펼쳐진 창 — "msg"(메신저) · "library"(독서로 검색) · "badges"(성장·뱃지) · "notice"(공지 보내기) · null. 한 번에 하나.
@@ -389,7 +403,8 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, fru
 
   // 과일 바구니를 끄면(관리자 설정) 그 행성을 빼고 남은 것으로 원을 다시 나눕니다. 책 봄이면 '성장·뱃지'를 더합니다.
   const baseItems = (isTeacher ? TEACHER_ITEMS : STUDENT_ITEMS).filter((it) => fruitOn || it.key !== "fruit");
-  const items = badgesOn ? withBadgeItem(baseItems, isTeacher ? BADGE_ITEM_TEACHER : BADGE_ITEM_STUDENT) : baseItems;
+  const badgeItems = badgesOn ? withBadgeItem(baseItems, isTeacher ? BADGE_ITEM_TEACHER : BADGE_ITEM_STUDENT) : baseItems;
+  const items = walletOn && !isTeacher ? withWalletItem(badgeItems) : badgeItems;
   // 꺼진 행성 — 책 봄에서 막힌 것(libraryOnly) · 자료가 아직 없는 성장·뱃지 · 반을 아직 안 고른 선생님의 공지 보내기
   const waitOf = (key) => {
     if (hubItemOff(key, libraryOnly)) return "";
@@ -463,6 +478,10 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, fru
   useEffect(() => {
     if (!badgesOn) setPanel((p) => (p === "badges" ? null : p));
   }, [badgesOn]);
+  // 글냥 지갑 창은 개인 아지트를 켠 반의 학생 화면에서만 — 반이 바뀌거나 꺼지면 닫습니다
+  useEffect(() => {
+    if (!walletOn) setPanel((p) => (p === HUB_WALLET_KEY ? null : p));
+  }, [walletOn]);
 
   // 분석 리포트의 '성장·뱃지 모두 보기'(?tab=growth)로 책 봄에 오면 그 창을 곧바로 엽니다 — 책 봄이 부탁합니다.
   useEffect(() => {
@@ -510,7 +529,7 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, fru
       setPanel("msg");
       return;
     }
-    if (item.key === HUB_LIBRARY_KEY || item.key === HUB_BADGES_KEY || item.key === HUB_NOTICE_KEY) { setPanel(item.key); return; }
+    if (item.key === HUB_LIBRARY_KEY || item.key === HUB_BADGES_KEY || item.key === HUB_NOTICE_KEY || item.key === HUB_WALLET_KEY) { setPanel(item.key); return; }
     if (item.href) router.push(item.href);
   }
 
@@ -664,6 +683,8 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, fru
             <SchoolLibraryPanel onClose={closePanel} />
           ) : panel === HUB_BADGES_KEY ? (
             <ReadingBadgePanel entry={badgeEntry} isTeacher={!!isTeacher} onClose={closePanel} />
+          ) : panel === HUB_WALLET_KEY ? (
+            <GeulnyangWalletPanel classId={pageClassId} onClose={closePanel} />
           ) : (
             // 공지는 메신저 창에서 고른 반(chatClassId)이 아니라 선생님이 고른 반(pageClassId)으로 — 손들기 · 방송과 같은 반
             <NoticeSendPanel classId={pageClassId} className={noticeClassName} memberCount={noticeMemberCount} onClose={closePanel} />
