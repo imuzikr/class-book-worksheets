@@ -534,7 +534,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
           한때 단추 다음 오른쪽 끝에 카드가 서서 단추가 가운데로 밀려 있었음 · hideout.css의 .hideout-heading 격자). 읽는 차례도
           보이는 차례대로 제목 → 카드 → 단추입니다. 카드가 없으면(선생님 본인 방 · 캐릭터를 끈 반) 알약 다음 오른쪽 끝에 단추 — 한 줄. */}
       {showCard
-        ? <div className="hideout-character"><ReadingCharacterSummary uid={viewUid} summary={cardSummary} readOnly={readOnly} /></div>
+        ? <div className="hideout-character"><ReadingCharacterSummary uid={viewUid} summary={cardSummary} readOnly={readOnly} geulnyang={wallet && !readOnly ? wallet.balance : null} /></div>
         : <span className="hideout-level">{teacherOwn ? "모든 소품 사용 가능" : <>독서 레벨 <strong>{eligibility.level}</strong></>}</span>}
       {/* 꾸미기를 시작한 그 자리에 마치는 단추가 섭니다(선생님 신고 — 한때 '꾸미기 취소 · 꾸미기 완료'가 오른쪽 패널의 소품 카드
           맨 아래에 있어, 패널을 끝까지 굴려야 보였고 꾸미기를 켜면 저장 · 끝내기가 없는 것처럼 보였음). 그 자리로 되돌리지 마세요. */}

@@ -534,7 +534,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
             <span>대표 뱃지<strong>{featuredReady ? "아직 선택하지 않았어요" : loading ? "불러오는 중…" : "확인할 수 없어요"}</strong></span>
           </div>
         )}
-        {showCharacter && <ReadingCharacterSummary uid={viewUid} summary={raw && !loading ? stats : null} readOnly={readOnly} active={tab === "library" || tab === "ranking"} />}
+        {showCharacter && <ReadingCharacterSummary uid={viewUid} summary={raw && !loading ? stats : null} readOnly={readOnly} geulnyang={geulnyangNow} active={tab === "library" || tab === "ranking"} />}
         {showStudentPet && <StudentPetSummary mirror={student.pet} growthXp={raw ? petGrowthOfSummary(stats) : null} feed={petFeed} today={day} owner={student.name} />}
         {/* 나의 펫 — 단계는 이미 받은 서재로 셉니다(lib/readingPet.js). 서재를 받기 전에는 카드도 기다립니다. */}
         {showPet && <PetCard classId={classId} uid={user.uid} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} onLevelCheer={markPetLevel}
