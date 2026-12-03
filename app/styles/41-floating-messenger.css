@@ -156,7 +156,7 @@
 }
 .hub-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .hub-item .hub-item-badge { top: -2px; right: -2px; }
-/* 책 봄에서는 '독서로 검색'만(FloatingHub의 libraryOnly · 선생님 요청) — 나머지 행성은 흐린 회색으로 서 있고 눌리지 않습니다.
+/* 책 나눔에서는 '독서로 검색'만(FloatingHub의 libraryOnly · 선생님 요청) — 나머지 행성은 흐린 회색으로 서 있고 눌리지 않습니다.
    행성 자체의 opacity는 펼침 움직임(hub-pop, fill both)이 1로 붙잡아 듣지 않으므로 안쪽 그림 · 글자를 흐립니다. */
 .hub-item.is-disabled,
 .hub-item.is-disabled.is-hover {
@@ -167,7 +167,7 @@
 }
 .hub-item.is-disabled .hub-item-icon { filter: grayscale(1); opacity: 0.4; }
 .hub-item.is-disabled .hub-item-label { color: var(--text-faint); }
-/* 안 읽은 말 숫자 — 책 봄에서는 지우지 않고 회색(와 있다는 것은 알게 · 빨간 재촉은 쉬게) */
+/* 안 읽은 말 숫자 — 책 나눔에서는 지우지 않고 회색(와 있다는 것은 알게 · 빨간 재촉은 쉬게) */
 .hub-fab-badge.is-muted,
 .hub-item-badge.is-muted { background: #a8a49b; }
 /* 가운데 해 — 꺼진 행성을 가리키는 동안 그 그림도 회색 */
@@ -233,7 +233,7 @@
 .hub-center-badge .hub-basket-pic { width: 24px; height: 16px; }
 /* ── 메신저 창 ── */
 /* ── 동그라미에서 펼쳐지는 창의 틀 — 메신저 · 독서로 검색 · 성장·뱃지가 같은 자리에 같은 틀로 섭니다 ──
-   (선생님 요청 · 2026년 11월 '메신저처럼'. 한때 독서로 검색은 화면 가운데 모달, 성장·뱃지는 책 봄 왼쪽 칸이었음.)
+   (선생님 요청 · 2026년 11월 '메신저처럼'. 한때 독서로 검색은 화면 가운데 모달, 성장·뱃지는 책 나눔 왼쪽 칸이었음.)
    틀은 components/HubPanel.jsx(독서로 검색 · 성장·뱃지)와 MessengerWindow(`msgr hub-panel`). 자리 · 크기 · 펼치는 쪽은
    이 `.hub-panel` 한 곳이 정합니다 — 창마다 따로 적으면 동그라미를 옮긴 자리 · 폰에서 셋이 어긋납니다.
    독서로 검색만 조금 넓습니다(결과에 표지 · 권마다 청구기호 · 상태가 있어 — 아래 .lib-panel).
@@ -798,6 +798,6 @@ button.msgr-receipt:hover { color: var(--text-sub); }
 .raft-mate-list .raft-mate-marks { gap: 3px; }
 .raft-mate-list .raft-mate-chars { text-align: left; }
 
-/* 글냥 지갑 행성의 그림(도트 돈주머니 — 선생님이 주신 그림을 작게). 책 봄 밖에서 꺼진 행성처럼 흐려질 때도 함께 흐려집니다. */
+/* 글냥 지갑 행성의 그림(도트 돈주머니 — 선생님이 주신 그림을 작게). 책 나눔 밖에서 꺼진 행성처럼 흐려질 때도 함께 흐려집니다. */
 .hub-wallet-pic { width: 30px; height: 30px; image-rendering: pixelated; }
 .hub-center-badge .hub-wallet-pic { width: 22px; height: 22px; }

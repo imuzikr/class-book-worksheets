@@ -14,7 +14,7 @@
 // · 학생 화면: 활동을 누르면 곧바로 자기 판으로 들어가 낱말을 넣습니다.
 //     (아직 모둠이 없으면 모둠 목록을 보여 줘 고르거나 기다리게 합니다)
 // · 관리자 설정에서 책방을 끈 반(bookActivitiesEnabled — lib/reading.js의 bookActivitiesOn)은 **학생 화면에서**
-//     활동 목록 · 활동(주소 ?activity= 로 와도)을 그리지 않고, 책 봄이 켜져 있으면 그 자리에 책 봄을 세웁니다
+//     활동 목록 · 활동(주소 ?activity= 로 와도)을 그리지 않고, 책 나눔이 켜져 있으면 그 자리에 책 나눔을 세웁니다
 //     (주소는 ?area=reading으로 바꿔 둠 — 다시 켜도 쓰던 창이 닫히지 않게). 선생님 화면은 그대로이고 목록 위에
 //     '학생에게는 보이지 않아요' 띠가 섭니다.
 // =============================================================
@@ -248,7 +248,7 @@ function BooksPageInner() {
     if (replace) router.replace(url, { scroll: false });
     else router.push(url);
   }
-  // 책 봄이 보던 탭을 주소에 적습니다(책 광장 · 교실에서 새로고침해도 그 자리 — 선생님 요청 · 2026년 12월). 같은 값이면 건드리지 않고,
+  // 책 나눔이 보던 탭을 주소에 적습니다(책 광장 · 교실에서 새로고침해도 그 자리 — 선생님 요청 · 2026년 12월). 같은 값이면 건드리지 않고,
   // ?tab=growth(다른 화면이 성장·뱃지 창을 열어 달라고 붙인 값)는 책꽂이에 있는 동안 그대로 둡니다.
   function syncReadingTab(tab) {
     const now = searchParams.get("tab") || null;
@@ -367,14 +367,14 @@ function BooksPageInner() {
   const classId = admin ? teacherClassId : studentClassId;
   const currentClass = (admin ? myClassesAll : classes).find((c) => c.id === classId) ?? null;
   // 선생님의 '모두 이동' — 반 문서의 신호를 한 곳(lib/classroomMoveStore.js)에 먹이고, 거기서 '세는 중 → 내놓음'을 봅니다.
-  // 상단바도 같은 문서를 먹입니다(같은 신호는 한 번만 셈). 무대 · 책 봄 틀에는 **다 센 뒤의 신호**만 넘깁니다.
+  // 상단바도 같은 문서를 먹입니다(같은 신호는 한 번만 셈). 무대 · 책 나눔 틀에는 **다 센 뒤의 신호**만 넘깁니다.
   useEffect(() => watchClassroomMove(classId), [classId]);
   useEffect(() => { feedClassroomMove(classId, currentClass); }, [classId, currentClass]);
   const classMove = useClassroomMove(classId);
   // 무대가 따를 신호 — 다 센 뒤에 내놓인 것(반 문서를 막 받아 아직 먹이기 전이면 그 문서의 값을 '이미 있던 신호'로 —
   // lib/classroomMove.js의 classroomMoveShown)
   const moveShown = classroomMoveShown(classMove, currentClass);
-  // 다 세고 모두를 데려오는 신호의 '보낸 때' — 책 봄의 다른 탭(책꽂이 · 성장 · 선생님의 학생 명단)에 있던 화면이
+  // 다 세고 모두를 데려오는 신호의 '보낸 때' — 책 나눔의 다른 탭(책꽂이 · 성장 · 선생님의 학생 명단)에 있던 화면이
   // 이 값이 바뀌는 것을 보고 책 광장 탭으로 넘어갑니다(ReadingHub · TeacherReadingView).
   const plazaCall = moveShown?.pull ? moveShown.at : 0;
   const growthEnabled = readingEnabled(currentClass);
@@ -383,18 +383,18 @@ function BooksPageInner() {
   const booksOn = bookActivitiesOn(currentClass);
   const booksHidden = !admin && !booksOn;
   const areaParam = searchParams.get("area");
-  // 리더보드 — 책 봄의 경험치 · 뱃지를 '독서 여정'으로(상단바 '리더보드')
+  // 리더보드 — 책 나눔의 경험치 · 뱃지를 '독서 여정'으로(상단바 '리더보드')
   const rankingOn = rankingEnabled(currentClass);
   const leaderboardOpen = rankingOn && !openActivityId && areaParam === "leaderboard";
   // 관리자 설정 — 교사에게만(학생이 주소로 와도 책방 목록이 섭니다)
   const settingsOpen = admin && !openActivityId && areaParam === "settings";
-  // 책 봄 — 주소가 ?area=reading일 때. 책방을 끈 반의 학생은 활동 목록이 설 자리(주소 /books · 다른 영역이 아닐 때)에도
-  // 책 봄이 섭니다(책 봄이 켜진 반 — 꺼져 있으면 '책방이 쉬는 중' 안내). 활동 주소(?activity=)로 온 것은 책 봄으로 바꾸지 않고
+  // 책 나눔 — 주소가 ?area=reading일 때. 책방을 끈 반의 학생은 활동 목록이 설 자리(주소 /books · 다른 영역이 아닐 때)에도
+  // 책 나눔이 섭니다(책 나눔이 켜진 반 — 꺼져 있으면 '책방이 쉬는 중' 안내). 활동 주소(?activity=)로 온 것은 책 나눔으로 바꾸지 않고
   // 그 활동을 지금 열 수 없다고 알립니다(알림 벨 · 분석 리포트의 링크로 온 학생이 까닭을 알게).
   const readingOpen = growthEnabled && !openActivityId
     && (areaParam === "reading" || (booksHidden && !leaderboardOpen && !settingsOpen));
-  // 그렇게 활동 목록 자리에 책 봄이 섰으면 주소도 ?area=reading으로 바꿔 둡니다(뒤로 가기 기록 없이). 선생님이 책방을 다시 켜는
-  // 순간 그 자리가 활동 목록으로 바뀌면, 쓰던 독서 발자국 창이 닫히며 글이 날아갑니다 — 주소가 책 봄이면 그대로 남고
+  // 그렇게 활동 목록 자리에 책 나눔이 섰으면 주소도 ?area=reading으로 바꿔 둡니다(뒤로 가기 기록 없이). 선생님이 책방을 다시 켜는
+  // 순간 그 자리가 활동 목록으로 바뀌면, 쓰던 독서 발자국 창이 닫히며 글이 날아갑니다 — 주소가 책 나눔이면 그대로 남고
   // 상단바에 '책방'이 다시 섭니다.
   const readingFallback = readingOpen && areaParam !== "reading";
   useEffect(() => {
@@ -405,9 +405,9 @@ function BooksPageInner() {
   }, [readingFallback, searchParams, router]);
   // 학생 캐릭터 고르기(관리자 설정) — 값이 없으면 켜짐
   const characterOn = characterChoiceEnabled(currentClass);
-  // 학생 펫(관리자 설정 — 값이 없으면 켜짐, lib/readingPet.js) — 책 봄의 '나의 펫' · 리더보드의 펫
+  // 학생 펫(관리자 설정 — 값이 없으면 켜짐, lib/readingPet.js) — 책 나눔의 '나의 펫' · 리더보드의 펫
   const petOn = petEnabled(currentClass);
-  // 펫 미리보기(관리자 설정 — 기본 꺼짐) — 켠 반의 학생은 책 봄의 '나의 펫'에서 키울 펫을 고릅니다
+  // 펫 미리보기(관리자 설정 — 기본 꺼짐) — 켠 반의 학생은 책 나눔의 '나의 펫'에서 키울 펫을 고릅니다
   const petPreview = petPreviewOn(currentClass);
   // 펫 먹이(관리자 설정 — 기본 꺼짐, lib/petCare.js) — 그 반의 규칙(켠 날 · 쉬는 기간 · 꺼 둔 기간). 내용이 같으면 같은 객체로
   // 넘겨, 반 문서의 다른 칸이 바뀔 때마다 펫 카드가 배부름을 다시 세지 않게 합니다. 끈 반이면 on이 거짓.
@@ -468,7 +468,7 @@ function BooksPageInner() {
   // 왼쪽 '오늘' 패널 — 오늘 이 반이 어떻게 움직였는지(출석·성찰·과일)를
   // 활동을 하는 동안에도 볼 수 있게 놓습니다. 출석은 아래에서 구독합니다.
 
-  // 학생: 내 과일 수 — 과일 바구니 창을 열었을 때, 그리고 펫 먹이를 켠 반의 책 봄을 연 동안(펫에게 줄 과일 —
+  // 학생: 내 과일 수 — 과일 바구니 창을 열었을 때, 그리고 펫 먹이를 켠 반의 책 나눔을 연 동안(펫에게 줄 과일 —
   // 문서 1건. 상단바의 과일 뱃지가 같은 질의를 이미 듣고 있어 읽기가 늘지 않습니다).
   const needMyFruit = fruitBasketOpen || (readingOpen && petFeed.on);
   useEffect(() => {
@@ -877,8 +877,8 @@ function BooksPageInner() {
       <span className="book-group-class">{activeClassName}</span>
     ) : null;
 
-  // 학생 책 봄에서는 반 이름(여러 반이면 반 고르개)과 '출석하기'가 머리말이 아니라 소개 카드 안에 섭니다(ReadingHub의 classControls).
-  // 반을 바꾸면 책 봄이 그 반 것으로 새로 그려져(key) 고르개도 새로 생기며 초점을 잃으므로, 바꾼 직후 새 고르개로 초점을 돌려줍니다
+  // 학생 책 나눔에서는 반 이름(여러 반이면 반 고르개)과 '출석하기'가 머리말이 아니라 소개 카드 안에 섭니다(ReadingHub의 classControls).
+  // 반을 바꾸면 책 나눔이 그 반 것으로 새로 그려져(key) 고르개도 새로 생기며 초점을 잃으므로, 바꾼 직후 새 고르개로 초점을 돌려줍니다
   // (키보드 화살표로 반을 넘기는 학생 — 윈도의 닫힌 고르개는 화살표 한 번마다 바뀜).
   const studentClassSelectRef = useRef(null);
   const refocusClassSelectRef = useRef(false);
@@ -951,8 +951,8 @@ function BooksPageInner() {
       )}
     </>
   );
-  // 책방 · 리더보드 · 관리자 설정의 머리말. 책 봄은 이 머리말을 쓰지 않습니다 — 선생님은 반 고르개 줄(아래), 학생은 머리말 없이
-  // 소개 카드 안에 반 이름 · '출석하기'(선생님 요청 · 2026년 11월 — '책 봄' 제목은 상단바의 '책 봄'이 말함).
+  // 책방 · 리더보드 · 관리자 설정의 머리말. 책 나눔은 이 머리말을 쓰지 않습니다 — 선생님은 반 고르개 줄(아래), 학생은 머리말 없이
+  // 소개 카드 안에 반 이름 · '출석하기'(선생님 요청 · 2026년 11월 — '책 나눔' 제목은 상단바의 '책 나눔'이 말함).
   const pageHeading = (
     <div className="books-head-main">
       <h1>
@@ -963,7 +963,7 @@ function BooksPageInner() {
   );
   const teacherReadingHeading = (
     <div className="books-head-main">
-      <h1><IconBook size={26} /> 책 봄</h1>
+      <h1><IconBook size={26} /> 책 나눔</h1>
       {currentClass && <span className="books-class-name">{currentClass.name}</span>}
     </div>
   );
@@ -971,11 +971,11 @@ function BooksPageInner() {
   // ── 학생 소속을 아직 확인하는 중 — 입장 화면도 본문도 아직 그리지 않습니다.
   //    (AuthGate의 로그인 대기 화면과 같은 모습이라, 학생 눈에는 스피너
   //     하나가 이어지다 제 화면이 뜨는 것으로 보입니다) ──
-  // 학생은 반 문서의 첫 답도 기다립니다 — 책방을 끈 반인지 알아야 활동 목록 · 책 봄 가운데 무엇을 세울지 정합니다.
+  // 학생은 반 문서의 첫 답도 기다립니다 — 책방을 끈 반인지 알아야 활동 목록 · 책 나눔 가운데 무엇을 세울지 정합니다.
   if (!admin && user && (!membershipsLoaded || !classesLoaded)) {
     return (
       <div className="board-shell">
-        {/* 반을 아직 모르는 동안은 '책방' 단추를 세우지 않습니다 — 꺼 둔 반에서 섰다 사라지지 않게(책 봄 단추와 같이 반을 받은 뒤 섬) */}
+        {/* 반을 아직 모르는 동안은 '책방' 단추를 세우지 않습니다 — 꺼 둔 반에서 섰다 사라지지 않게(책 나눔 단추와 같이 반을 받은 뒤 섬) */}
         <TopNav key={myUid} active="books" booksOn={false} />
         <div className="auth-gate auth-gate--inline" role="status" aria-live="polite">
           <span className="auth-gate-spinner" aria-hidden="true" />
@@ -1261,9 +1261,9 @@ function BooksPageInner() {
         />
       ) : (
         <main className="books-main">
-          {/* 학생 책 봄에는 이 머리말 줄이 없습니다(선생님 요청 · 2026년 11월) — '책 봄' 제목은 걷었고(상단바의 '책 봄'이 말함), 반 이름
+          {/* 학생 책 나눔에는 이 머리말 줄이 없습니다(선생님 요청 · 2026년 11월) — '책 나눔' 제목은 걷었고(상단바의 '책 나눔'이 말함), 반 이름
               (여러 반이면 반 고르개)과 '출석하기'는 소개 카드 안 통계(독서 레벨) 위에 섭니다(ReadingHub의 classControls). 소개 카드는 교사가
-              학생을 볼 때와 같은 모양(통계 · 대표 뱃지 · 캐릭터 · 펫)이고, 한때 카드 안 왼쪽에 서서 카드 높이를 정하던 제목 덩이('책 봄 · 반
+              학생을 볼 때와 같은 모양(통계 · 대표 뱃지 · 캐릭터 · 펫)이고, 한때 카드 안 왼쪽에 서서 카드 높이를 정하던 제목 덩이('책 나눔 · 반
               이름 · 출석하기' 머리줄 + '한 페이지씩…' 문구)는 되살리지 않습니다 — 반 이름 한 줄은 통계 칸의 남는 높이 안에 섭니다. */}
           {readingOpen
             ? admin && <div className="books-head"><div className="books-head-main">{pageClassControls}</div></div>
@@ -1299,8 +1299,8 @@ function BooksPageInner() {
               </button>
             </div>
           ) : booksHidden ? (
-            /* 책방을 끈 반의 학생 — 활동 목록 · 활동 대신 한 장. 책 봄이 켜진 반은 활동 목록 자리에 책 봄이 서므로(위 readingOpen)
-               여기에 오는 것은 활동 주소로 왔을 때 · 책 봄도 꺼진 반입니다. 출석하기는 위 머리말에 그대로 섭니다. */
+            /* 책방을 끈 반의 학생 — 활동 목록 · 활동 대신 한 장. 책 나눔이 켜진 반은 활동 목록 자리에 책 나눔이 서므로(위 readingOpen)
+               여기에 오는 것은 활동 주소로 왔을 때 · 책 나눔도 꺼진 반입니다. 출석하기는 위 머리말에 그대로 섭니다. */
             <section className="books-closed" aria-labelledby="books-closed-title">
               <IconBook size={34} />
               <h2 id="books-closed-title">{openActivityId ? "이 활동은 지금 열 수 없어요" : "지금은 책방이 쉬고 있어요"}</h2>
@@ -1311,7 +1311,7 @@ function BooksPageInner() {
               </p>
               {growthEnabled && (
                 <button type="button" className="btn-primary" onClick={() => router.push("/books?area=reading")}>
-                  책 봄으로 가기
+                  책 나눔으로 가기
                 </button>
               )}
             </section>

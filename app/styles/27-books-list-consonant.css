@@ -59,7 +59,7 @@
 }
 .book-activity-top > .empty-note { margin: 0; }
 /* 책방을 끈 반(관리자 설정 — lib/reading.js의 bookActivitiesOn)
-   · 학생: 활동 목록 · 활동 자리에 한 장(.books-closed — 활동 주소로 왔을 때 · 책 봄도 꺼진 반)
+   · 학생: 활동 목록 · 활동 자리에 한 장(.books-closed — 활동 주소로 왔을 때 · 책 나눔도 꺼진 반)
    · 선생님: 목록 위 띠 한 줄(.books-closed-banner — 선생님 화면은 그대로라 학생에게 안 보인다는 것을 알림) */
 .books-closed {
   max-width: 520px;

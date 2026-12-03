@@ -35,7 +35,7 @@ export default function UserProfile({
   // 둘(창을 여는 것)과 섞이지 않게 앞에 세웁니다.
   onOpenAdmin = null,
   onStudyExport = null,
-  // 내 캐릭터(책 봄 · 학생 캐릭터가 켜진 반) — { number, style } · 저장 함수. 선생님도 받습니다('내 프로필'의 '바꾸기' —
+  // 내 캐릭터(책 나눔 · 학생 캐릭터가 켜진 반) — { number, style } · 저장 함수. 선생님도 받습니다('내 프로필'의 '바꾸기' —
   // 동그라미 얼굴은 선생님 그림 그대로).
   character = null,
   // 내 독서 레벨 — 레벨 옷(Lv.7 탐험가 옷 · Lv.10 마스터 옷 · lib/readingCharacter.js)을 고릅니다. 모르면 null(기본 옷).

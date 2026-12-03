@@ -15,7 +15,7 @@
 광장 · 교실 · 아지트 · 캐릭터 · 펫의 그림이 바뀌면 대문의 장면이 옛 모습으로 남으니 다시 찍으세요. `tests/unit/landingArt.test.mjs`가 목록의 크기와 그림 파일 · 용량을 견줍니다.
 
 1. 체험반으로 개발 서버를 띄웁니다 — `NEXT_PUBLIC_FIREBASE_API_KEY=YOUR_API_KEY npx next dev`.
-2. 선생님으로 '관리자 설정'에서 **책 봄 성장 기능 → 책 광장(되묻는 창의 '켜기') → 교실 → 개인 아지트** 차례로 켭니다(선생님의 모든 반에 한 값이라 이 차례가 아니면 스위치가 잠겨 있습니다).
+2. 선생님으로 '관리자 설정'에서 **책 나눔 성장 기능 → 책 광장(되묻는 창의 '켜기') → 교실 → 개인 아지트** 차례로 켭니다(선생님의 모든 반에 한 값이라 이 차례가 아니면 스위치가 잠겨 있습니다).
 3. 무대의 이름표 · 머리말 · 단추 · 안내를 가리는 CSS를 얹고 **무대 요소만** 찍습니다(Playwright `locator.screenshot`).
    가린 것: `.plaza-hud` · `.plaza-hint` · `.plaza-live` · `.plaza-act` · `.plaza-roll` · `.plaza-avatar-name` · `.plaza-desk-name` · `.plaza-talk-ring` · `.plaza-marker` · `.plaza-mark` · `.hub-root` · `.class-move-banner` · `.hideout-walk-help` · `.hideout-walk-marker` · `.hideout-resident-name` · `nextjs-portal`.
    - **책 광장** — 학생(30101 김민준)으로 책 광장 탭을 엽니다. 창은 무대가 지도와 같은 크기(1672 × 941)가 되게 상단바 높이만큼 더해 1672 × 1022로 열고 `.plaza-stage`를 찍습니다. 가상 친구가 계속 걸어 다니므로 몇 장 찍어 고르세요 — 김민준을 분수 왼쪽 아래(지도 (690, 610) — 무대가 지도와 1:1이라 그 자리를 누르면 걸어감)에 세워 두고 2.5초마다 스무 장쯤 찍으면, 친구들이 분수 둘레에 모인 장이 한두 장 나옵니다.

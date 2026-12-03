@@ -436,7 +436,7 @@ service cloud.firestore {
       // 독서 펫(readingPet)은 서버만 적습니다(알 받기 · 깨우기 — lib/server/readingService.js).
       // 만들 때 끼워 넣으면 마음에 드는 종 · 단계를 스스로 고를 수 있어 막습니다(고치기는
       // 아래 update의 칸 목록에 없어 원래 막혀 있음). 시험 tests/rules/readingPet.test.mjs.
-      // 독서 레벨(readingLevel — 레벨 옷 Lv.7 · Lv.10을 고르는 값)도 서버만 적습니다(독서를 저장할 때 · 책 봄을 열 때).
+      // 독서 레벨(readingLevel — 레벨 옷 Lv.7 · Lv.10을 고르는 값)도 서버만 적습니다(독서를 저장할 때 · 책 나눔을 열 때).
       // 같은 까닭으로 만들 때 끼워 넣기를 막습니다(고치기는 칸 목록에 없음). 시험 tests/rules/readingLevel.test.mjs.
       allow create: if signedIn() && userId == uid()
                     && request.auth.token.firebase.sign_in_provider == 'google.com'
@@ -539,7 +539,7 @@ service cloud.firestore {
       // 설정까지 받았습니다. 시험 tests/rules/classesRead.test.mjs.
       allow list: if isAdmin() || (isTeacher() && resource.data.createdBy == uid());
       // 새 반은 기본 꺼짐. 켜기는 운영 중인 반의 담당 교사/관리자만 합니다.
-      // 관리자 설정 화면의 스위치(책방 · 책 봄 성장 · 도서 검색 · 리더보드(rankingEnabled) · 독서 TOP 3 ·
+      // 관리자 설정 화면의 스위치(책방 · 책 나눔 성장 · 도서 검색 · 리더보드(rankingEnabled) · 독서 TOP 3 ·
       // 학생 캐릭터 · 과일 바구니 · 학생 펫 · 펫 미리보기 · 펫 먹이 · 책 광장 · 교실 · 광장 대화 · 개인 아지트)도 같은 판정 — 참·거짓만, 운영 중인 반에서만 바꿉니다.
       // 책방(bookActivitiesEnabled — 값이 없으면 켜짐)을 끈 반에서 학생의 활동 목록 · 활동을 가리는 것은 화면입니다(lib/reading.js의
       // bookActivitiesOn · app/books/page.js — 과일 바구니와 같음). 여기서는 스위치의 모양만 보고, 활동의 읽기 · 쓰기 규칙은 그대로입니다.
@@ -652,7 +652,7 @@ service cloud.firestore {
       }
 
       // ── 책 광장 — 공유 사본(lib/readingPlaza.js) ────────────────
-      //  책 봄의 셋째 탭. 반 친구와 나누는 독서 발자국 · '한 권의 책'과 그 댓글입니다 — 광장을 켠 반에서는
+      //  책 나눔의 셋째 탭. 반 친구와 나누는 독서 발자국 · '한 권의 책'과 그 댓글입니다 — 광장을 켠 반에서는
       //  그 반에서 쓴 글이 모두 실립니다(학생이 고르는 것이 없음 · 선생님 결정). 끈 반에서 '본인과 선생님만'을
       //  지키는 것이 아래 plazaOpenHere입니다 — 꺼 둔 동안에도 서버는 사본을 맞춰 두므로 이 판정을 풀지 마세요.
       //   · plazaShelves/{학생 uid}     학생마다 한 장 — 광장에 보이는 책 목록(제목 · 쪽수 · 최근 글 한 줄 · 댓글 수)

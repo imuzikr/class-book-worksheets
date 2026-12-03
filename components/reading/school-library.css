@@ -5,7 +5,7 @@
    창이 좁아 권마다의 청구기호 · 등록번호 · 위치 · 자료 상태는 늘 이름표를 단 두 칸입니다(표 머리줄 없음). */
 /* 맨 위 검색 줄 — 구르지 않고 늘 제자리 */
 .lib-panel-top { flex-shrink: 0; display: grid; gap: 6px; padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
-/* 칸 이름(.sr-only — 앱 공통, position: absolute)의 기준이 되게 relative — 대시보드처럼 책 봄 CSS가 없는 화면에서도 열림 */
+/* 칸 이름(.sr-only — 앱 공통, position: absolute)의 기준이 되게 relative — 대시보드처럼 책 나눔 CSS가 없는 화면에서도 열림 */
 .lib-search-form { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
 .lib-search-form input { min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; background: #fff; font: inherit; font-size: 16px; }
 .lib-search-form input:focus { outline: 2px solid #478fbd; outline-offset: 0; border-color: #478fbd; }

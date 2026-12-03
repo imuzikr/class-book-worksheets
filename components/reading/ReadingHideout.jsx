@@ -130,7 +130,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   const [reload, setReload] = useState(0);
   const [character, setCharacter] = useState(null);
   const [petMirror, setPetMirror] = useState(null);
-  // 방 주인의 누적 경험치(서버가 방과 함께 보냄 — petGrowthXp). 책 봄 요약(summary)이 없는 화면 — 선생님이 학생의
+  // 방 주인의 누적 경험치(서버가 방과 함께 보냄 — petGrowthXp). 책 나눔 요약(summary)이 없는 화면 — 선생님이 학생의
   // 방을 볼 때 — 펫이 자란 만큼 그리는 바탕입니다(없으면 다 자란 펫도 2단계 · 경험치 0으로 보였음).
   const [ownerGrowth, setOwnerGrowth] = useState(null);
   // 펫 정보 창(방석의 펫을 누르면 — PetInfoModal · 선생님 요청). 떠 있는 동안은 걷지 않습니다(movement의 enabled)
@@ -245,7 +245,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   const appearance = characterOf({ uid: viewUid, character: characterOn ? character : null });
   const petGone = petOn && !!petFeed?.on && careAway(petMirror, petFeed, kstToday());
   const growth = summary ? petGrowthOfSummary(summary) : ownerGrowth;
-  // 머리 오른쪽 위의 캐릭터 카드(선생님 요청 · 2026년 11월 — 독서 레벨 알약 대신 책 봄 프로필의 그 카드). 레벨 · 경험치 막대는 방과
+  // 머리 오른쪽 위의 캐릭터 카드(선생님 요청 · 2026년 11월 — 독서 레벨 알약 대신 책 나눔 프로필의 그 카드). 레벨 · 경험치 막대는 방과
   // 함께 온 방 주인의 누적 경험치(petGrowthXp)로 셉니다 — 방의 잠금(progress.level)과 같은 서버 값이라 둘이 어긋나지 않습니다.
   // 선생님 본인의 방(독서 레벨이 없음)과 학생 캐릭터를 끈 반은 지금처럼 알약입니다.
   const cardSummary = useMemo(() => Number.isFinite(ownerGrowth) ? readingLevelProgress(ownerGrowth) : { level: progress?.level ?? summary?.level ?? 1 }, [ownerGrowth, progress?.level, summary?.level]);
@@ -628,7 +628,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
         차지해 제목과 그림 사이가 벌어졌습니다. 여기서는 비어 있으면 높이가 없고, 알림이 뜨면 그 아래 안내 줄만 내려갑니다(그림은 그대로).
         학생 아지트 보기(읽기 전용)는 알림이 없어 그리지 않습니다. */}
     {!readOnly && <p className="hideout-status" role="status" aria-live="polite">{notice}</p>}
-    <p className="hideout-walk-help">{readOnly ? "학생 본인만 아지트를 꾸밀 수 있어요." : editing ? `방 그림에서 소품이나 포털을 끌어 옮기거나, 누른 뒤 방향키로 한 칸씩 옮겨요. 작은 소품은 책상 · 책장 · 선반 위에도 올려요. 다 꾸몄으면 위쪽의 ‘꾸미기 완료’나 ‘꾸미기 취소’를 누르면 다시 걷거나 포털로 ${returnPlace}에 돌아갈 수 있어요.` : `빈 바닥을 누르거나 방향키로 걸어요. ${petGone ? "펫은 먹이를 찾아 떠나 있어요(책 봄에서 다시 불러요). " : pet ? "펫은 창가에서 쉬어요. " : ""}${onExit ? `포털이나 위의 ‘나가기’로 ${returnPlace}에 돌아가요.` : ""}`}</p>
+    <p className="hideout-walk-help">{readOnly ? "학생 본인만 아지트를 꾸밀 수 있어요." : editing ? `방 그림에서 소품이나 포털을 끌어 옮기거나, 누른 뒤 방향키로 한 칸씩 옮겨요. 작은 소품은 책상 · 책장 · 선반 위에도 올려요. 다 꾸몄으면 위쪽의 ‘꾸미기 완료’나 ‘꾸미기 취소’를 누르면 다시 걷거나 포털로 ${returnPlace}에 돌아갈 수 있어요.` : `빈 바닥을 누르거나 방향키로 걸어요. ${petGone ? "펫은 먹이를 찾아 떠나 있어요(책 나눔에서 다시 불러요). " : pet ? "펫은 창가에서 쉬어요. " : ""}${onExit ? `포털이나 위의 ‘나가기’로 ${returnPlace}에 돌아가요.` : ""}`}</p>
     </div>
 
     {!solo && <section className="hideout-editor" aria-label="아지트 소품">

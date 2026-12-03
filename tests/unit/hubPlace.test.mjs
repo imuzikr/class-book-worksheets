@@ -45,15 +45,15 @@ test("저장한 자리가 없으면 null(CSS 기본 자리)", () => {
   assert.equal(hubPlacement({ fx: 0.5, fy: 0.5 }, 0, 0), null);
 });
 
-test("책 봄에서는 '독서로 검색 · 성장·뱃지'(선생님은 '공지 보내기'도)만 — 학생도 교사처럼, 예외 없이", () => {
-  assert.equal(hubLibraryOnly({ readingOpen: true }), true);    // 책 봄 — 교사 · 학생 모두
+test("책 나눔에서는 '독서로 검색 · 성장·뱃지'(선생님은 '공지 보내기'도)만 — 학생도 교사처럼, 예외 없이", () => {
+  assert.equal(hubLibraryOnly({ readingOpen: true }), true);    // 책 나눔 — 교사 · 학생 모두
   assert.equal(hubLibraryOnly({ readingOpen: false }), false);  // 책방 · 리더보드 · 대시보드
   assert.equal(hubLibraryOnly(), false);
   // 책방과 리더보드를 모두 끈 반의 학생도 막습니다(선생님 결정 — 한때 그런 반의 학생만 그대로 두었음). 반 설정을 넘겨도
-  // 판정은 책 봄이 열려 있는가 하나뿐입니다.
+  // 판정은 책 나눔이 열려 있는가 하나뿐입니다.
   assert.equal(hubLibraryOnly({ readingOpen: true, isTeacher: false, booksOn: false, rankingOn: false }), true);
-  // '공지 보내기'(선생님만 · 한때 책 광장 · 교실 맵 위의 '공지사항' 단추)는 책 봄에서도 켜 둡니다(선생님 요청)
-  // '글냥 지갑'(학생만 · 2026년 12월)도 책 봄의 화폐라 책 봄에서 켜 둡니다
+  // '공지 보내기'(선생님만 · 한때 책 광장 · 교실 맵 위의 '공지사항' 단추)는 책 나눔에서도 켜 둡니다(선생님 요청)
+  // '글냥 지갑'(학생만 · 2026년 12월)도 책 나눔의 화폐라 책 나눔에서 켜 둡니다
   const keys = ["msg", "notice", "library", "badges", "wallet", "attend", "classes", "fruit", "report"];
   assert.deepEqual(keys.filter((k) => hubItemOff(k, true)), ["msg", "attend", "classes", "fruit", "report"]);
   assert.deepEqual(keys.filter((k) => hubItemOff(k, false)), []);
@@ -81,7 +81,7 @@ test("궤도 — 일곱까지는 지금처럼(101px · 메신저가 맨 위), �
   assert.equal(hubOrbit("x").radius, HUB_ORBIT);
 });
 
-test("여덟 행성(선생님의 책 봄) — 서로 · 닫기 동그라미와 떨어지고 원판 안", () => {
+test("여덟 행성(선생님의 책 나눔) — 서로 · 닫기 동그라미와 떨어지고 원판 안", () => {
   const ps = planets(8);
   // 이웃 행성 사이 14px 이상(101px 궤도 그대로면 7px)
   for (let i = 0; i < ps.length; i += 1) {
@@ -97,7 +97,7 @@ test("여덟 행성(선생님의 책 봄) — 서로 · 닫기 동그라미와 �
   assert.ok(HUB_ORBIT_WIDE + (HUB_PLANET / 2) * 1.06 <= HUB_DISC / 2);
 });
 
-test("일곱 행성(선생님 · 책 봄 밖) — 이웃 사이 17px 이상", () => {
+test("일곱 행성(선생님 · 책 나눔 밖) — 이웃 사이 17px 이상", () => {
   const ps = planets(7);
   for (let i = 0; i < ps.length; i += 1) {
     assert.ok(dist(ps[i], ps[(i + 1) % ps.length]) - HUB_PLANET >= 17);

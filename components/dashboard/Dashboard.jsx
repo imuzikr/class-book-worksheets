@@ -204,7 +204,7 @@ function DashboardSession({ user }) {
       <div className="bb-dash-two-columns bb-dash-align-start"><Reflections data={reflections} openable={booksOpen} /><Feedback rows={asArray(data.feedback)} openable={booksOpen} /></div>
       <StudentPortfolio activities={asArray(data.studentActivities)} openable={booksOpen} />
     </>}
-    {(!teacher || tab === "class") && !readingEnabled && <p className="bb-dash-feature-off">이 반은 책 봄을 사용하지 않아 책방의 독서 활동 기록을 보여줍니다.</p>}
+    {(!teacher || tab === "class") && !readingEnabled && <p className="bb-dash-feature-off">이 반은 책 나눔을 사용하지 않아 책방의 독서 활동 기록을 보여줍니다.</p>}
     <footer className="bb-dash-footer"><span>독서 기록을 고치면 집계도 함께 달라집니다.</span>{data.generatedAt && <span>최근 조회 {new Date(data.generatedAt).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" })}</span>}</footer>
   </>;
 
