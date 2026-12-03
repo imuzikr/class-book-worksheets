@@ -97,7 +97,7 @@ function DashboardSession({ user }) {
   // 페이지 이름 — 교사는 '관리자 대시보드', 학생은 '나의 독서 기록'. Next가 메타데이터의
   // 제목을 뒤늦게 다시 적으므로(실측) head가 바뀔 때마다 되돌려 둡니다.
   useEffect(() => {
-    const want = (teacher ? "관리자 대시보드" : "나의 독서 기록") + " | 책나눔";
+    const want = (teacher ? "관리자 대시보드" : "나의 독서 기록") + " | 책이을";
     const apply = () => { if (document.title !== want) document.title = want; };
     apply();
     const observer = new MutationObserver(apply);

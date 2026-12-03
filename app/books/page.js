@@ -280,7 +280,7 @@ function BooksPageInner() {
   // 학기 전체(출석 창을 열었을 때만). 아래 효과 둘.
   const [todayRecords, setTodayRecords] = useState([]);
   const [allAttendanceRecords, setAllAttendanceRecords] = useState(null);
-  // 책나눔에는 공부방이 없어, 공부방 머리말에 있던 창들을 여기서 엽니다 —
+  // 책이을에는 공부방이 없어, 공부방 머리말에 있던 창들을 여기서 엽니다 —
   // 반 관리하기 · 자리/모둠 · 출석 · 과일 바구니.
   // 떠 있는 동그라미(FloatingHub)는 `/books?open=…`으로 엽니다(아래).
   const [classManagerOpen, setClassManagerOpen] = useState(false);
@@ -1000,7 +1000,7 @@ function BooksPageInner() {
     <div className="board-shell">
       <TopNav key={myUid} active="books" growthEnabled={growthEnabled} rankingOn={rankingOn} readingOpen={readingOpen} leaderboardOpen={leaderboardOpen} settingsOpen={settingsOpen} booksOn={booksOn} />
       {!isFirebaseConfigured && <aside className="demo-classroom-notice" aria-label="체험 데이터 안내">
-        <div><strong>책나눔 체험반 · 학생 15명</strong><span>11가지 독서 활동과 학생별 책꽂이의 책 1~2권이 준비되어 있어요. 상단에서 체험 학생을 골라 볼 수 있어요.</span>
+        <div><strong>책이을 체험반 · 학생 15명</strong><span>11가지 독서 활동과 학생별 책꽂이의 책 1~2권이 준비되어 있어요. 상단에서 체험 학생을 골라 볼 수 있어요.</span>
           <small>{sampleMode
             ? "모두 가상의 기록입니다. 이 체험용 샘플 반에서 한 일은 어디에도 저장되지 않고, 새로고침하면 처음으로 돌아가요. 상단의 '샘플 반 나가기'로 실제 반에 돌아갑니다."
             : "모두 가상의 기록입니다. 활동·독서 기록을 수정한 내용은 새로고침하면 샘플로 돌아가고, 반 설정은 유지됩니다."}</small></div>
@@ -1532,7 +1532,7 @@ function BooksPageInner() {
 // 예전에는 '종류 그리드 → 그 종류의 목록' 두 화면이었는데, 가운데 화면이
 // 하는 일이 종류를 고르는 것뿐이라 만들기 창의 종류 고르기와 겹쳤습니다.
 // 종류는 카드마다 적혀 있으니 목록을 나눌 이유가 없습니다.
-// 책나눔에는 공부방 프로젝트가 없습니다 — '오늘' 패널에 빈 목록을 넘깁니다(렌더마다 새 [] 대신)
+// 책이을에는 공부방 프로젝트가 없습니다 — '오늘' 패널에 빈 목록을 넘깁니다(렌더마다 새 [] 대신)
 
 function ActivityList({
   activities,

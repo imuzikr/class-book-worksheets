@@ -236,7 +236,7 @@ export default function LandingPage() {
       {/* ── 상단 바: 로고(왼쪽) · 로그인/회원가입(오른쪽 — 같은 크기 두 칸) ── */}
       <header className="landing-top">
         <span className="landing-logo">
-          <IconLogo size={24} /> 책나눔
+          <IconLogo size={24} /> 책이을
         </span>
         <div className="landing-actions">
           <button className="btn-outline" onClick={() => switchMode("login")}>
@@ -253,7 +253,7 @@ export default function LandingPage() {
         <div className="lp-copy">
           <p className="lp-eyebrow">우리 학교 독서 공간</p>
           <h1 id="landing-title" className="lp-title">
-            책나눔, <span className="lp-title-line">함께 읽고 <span className="lp-mark">생각을 나누다</span></span>
+            책이을, <span className="lp-title-line">함께 읽고 <span className="lp-mark">생각을 나누다</span></span>
           </h1>
           <p className="lp-lead">
             열한 가지 독서 활동으로 생각을 나누고, 책 광장 · 교실 · 나만의 아지트에서 친구들과 함께 읽어요.
