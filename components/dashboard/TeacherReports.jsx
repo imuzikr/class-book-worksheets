@@ -7,14 +7,16 @@ import {
 } from "./DashboardParts";
 import "./TeacherReports.css";
 
-function ReportHeading({ eyebrow, title, titleAction, children, aside }) {
-  return <header className="bb-report-heading">
-    <div><span className="bb-report-eyebrow">{eyebrow}</span><h2>{title}</h2><p>{children}</p></div>
+// body — 제목 줄 아래 카드 안에 함께 서는 것(개인별 보고서의 활동 숫자 네 칸 — 선생님 요청 · 2026년 12월)
+function ReportHeading({ eyebrow, title, titleAction, children, aside, body }) {
+  return <header className={body ? "bb-report-heading has-body" : "bb-report-heading"}>
+    <div><span className="bb-report-eyebrow">{eyebrow}</span><h2>{title}</h2>{children && <p>{children}</p>}</div>
     {/* 반 이름 · 편집은 오른쪽 끝에 함께(선생님 요청) */}
     {(aside || titleAction) && <div className="bb-report-heading-side">
       {aside && <span className="bb-report-heading-tag">{aside}</span>}
       {titleAction}
     </div>}
+    {body && <div className="bb-report-heading-body">{body}</div>}
   </header>;
 }
 
@@ -52,26 +54,25 @@ export function TeacherPersonalReport({ data, onEditProfile }) {
   const started = activities.filter((activity) => activity.state === "doing" || activity.state === "done").length;
 
   return <div className="bb-report-document bb-report-personal">
+    {/* 활동 숫자 네 칸은 제목 카드 안에(선생님 요청 · 2026년 12월 — 한때 카드 아래 따로 섰고, 제목 아래 '학번 · 선택한 반에서의 독서 활동과
+        생각의 기록을 살펴봅니다.' 한 줄이 있었음 — 그 줄은 걷음) */}
     <ReportHeading eyebrow="개인별 보고서" title={(student?.name || "학생") + "의 독서 기록"}
       titleAction={onEditProfile && <button type="button" className="bb-dash-small-button bb-report-edit" onClick={onEditProfile} aria-label={(student?.name || "학생") + " 프로필 편집"}>편집</button>}
-      aside={data.class?.name}>
-      {student?.studentId && <span className="bb-report-student-number">{student.studentId}</span>}
-      선택한 반에서의 독서 활동과 생각의 기록을 살펴봅니다.
-    </ReportHeading>
-    {reading ? <div className="bb-dash-metrics is-four">
-      <Metric label="읽은 쪽수" value={summary?.pages} unit="쪽" previous={reading.previous?.pages} />
-      <Metric label="독서한 날짜" value={summary?.days} unit="일" previous={reading.previous?.days} />
-      <Metric label="완독 기록" value={summary?.completed} unit="건" previous={reading.previous?.completed} />
-      <Metric label="감상문" value={summary?.reviews} unit="건" previous={reading.previous?.reviews} />
-    </div> : <>
-      <p className="bb-report-current-note">활동 수와 진행 상태는 조회 기간과 관계없이 현재 저장된 내용을 기준으로 합니다.</p>
-      <div className="bb-dash-metrics is-four">
-        <Metric label="전체 활동" value={activities.length} unit="개" hint="선택한 반의 모든 독서 활동" />
-        <Metric label="참여한 활동" value={started} unit="개" hint="작성 중이거나 기준을 충족한 활동" />
-        <Metric label="미시작 활동" value={activities.filter((activity) => activity.state === "empty").length} unit="개" hint="현재 저장 상태" />
-        <Metric label="배정 대기 활동" value={activities.filter((activity) => activity.state === "waiting").length} unit="개" hint="모둠·담당 배정 대기" />
-      </div>
-    </>}
+      aside={data.class?.name}
+      body={reading ? <div className="bb-dash-metrics is-four">
+        <Metric label="읽은 쪽수" value={summary?.pages} unit="쪽" previous={reading.previous?.pages} />
+        <Metric label="독서한 날짜" value={summary?.days} unit="일" previous={reading.previous?.days} />
+        <Metric label="완독 기록" value={summary?.completed} unit="건" previous={reading.previous?.completed} />
+        <Metric label="감상문" value={summary?.reviews} unit="건" previous={reading.previous?.reviews} />
+      </div> : <>
+        <div className="bb-dash-metrics is-four">
+          <Metric label="전체 활동" value={activities.length} unit="개" hint="선택한 반의 모든 독서 활동" />
+          <Metric label="참여한 활동" value={started} unit="개" hint="작성 중이거나 기준을 충족한 활동" />
+          <Metric label="미시작 활동" value={activities.filter((activity) => activity.state === "empty").length} unit="개" hint="현재 저장 상태" />
+          <Metric label="배정 대기 활동" value={activities.filter((activity) => activity.state === "waiting").length} unit="개" hint="모둠·담당 배정 대기" />
+        </div>
+        <p className="bb-report-current-note">활동 수와 진행 상태는 조회 기간과 관계없이 현재 저장된 내용을 기준으로 합니다.</p>
+      </>} />
     <ActivityReport key={`${data.class?.id}:${student?.uid}`} activities={activities} subject={student} classroom={data.class} />
     {reading && <div className="bb-report-reading-grid">
       <ReadingFlow reading={reading} title="학생의 독서 흐름" note="선택한 반과 기간에 속하는 독서 날짜를 기준으로 합산합니다." />

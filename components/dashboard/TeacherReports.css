@@ -25,7 +25,11 @@
 .bb-report-heading h2 { margin: 0; color: var(--text, #3d3d3a); font-size: clamp(18px, 2vw, 23px); line-height: 1.5; overflow-wrap: anywhere; }
 .bb-report-heading p { margin: 6px 0 0; color: #73736a; font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
 .bb-report-heading-tag { max-width: 100%; padding: 5px 10px; border-radius: 20px; background: var(--primary-light, #f8ece5); color: var(--primary-dark); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
-.bb-report-student-number { display: inline-block; margin-right: 9px; color: #8b7a6e; font-variant-numeric: tabular-nums; }
+/* 제목 줄 아래 카드 안의 활동 숫자(개인별 보고서) — 줄을 다 쓰고, 칸은 옅은 바탕으로 흰 카드와 갈림 */
+.bb-report-heading-body { flex: 1 1 100%; min-width: 0; }
+.bb-report-heading-body .bb-dash-metrics { margin-bottom: 0; }
+.bb-report-heading-body .bb-report-current-note { margin: 10px 0 0; }
+.bb-report-document .bb-report-heading-body .bb-dash-metric { background: var(--bg, #faf9f5); }
 .bb-report-current-note,
 .bb-report-period-note { margin: 0 0 12px; color: #77776d; font-size: 11px; line-height: 1.8; }
 
