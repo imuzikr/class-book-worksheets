@@ -165,3 +165,18 @@ test("브레인라이팅의 탈반 주인과 미배정 학생에게 다른 기�
   assert.deepEqual(unassigned.sections, []);
   assert.equal(unassigned.groupName, null);
 });
+
+test("가로세로 낱말 퀴즈는 실제 퍼즐판을 그릴 자료를 싣는다(우리 모둠 열쇠 칸 · 채운 글자 · 맞힌 낱말)", () => {
+  const data = fixture();
+  const report = reportOf(data, "crossword");
+  const x = report.crossword;
+  assert.ok(x && x.rows > 0 && x.cols > 0 && x.entries.length > 0);
+  // 낱말의 자리 · 번호만 — 지문(hash) · 힌트는 싣지 않음
+  assert.ok(x.entries.every((e) => !("hash" in e) && !("clue" in e)));
+  assert.ok(x.fixed.length > 0);
+  const fixedKeys = new Set(x.fixed.map(([k]) => k));
+  assert.ok(Object.keys(x.letters).every((k) => !fixedKeys.has(k)));
+  assert.ok(x.solved <= x.total);
+  assert.ok(x.solvedKeys.every((k) => typeof k === "string"));
+  assert.ok(x.myHints >= x.myHintsDone);
+});
