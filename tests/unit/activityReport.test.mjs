@@ -140,8 +140,16 @@ test("빙고는 선택 학생이 속한 판의 결과와 개인·모둠 구분�
   assert.equal(report.bingo.groupResult, true);
   const ownBoard = data.bookBingoBoards.find((row) => row.activityId === DEMO_ACTIVITY_IDS.bingo && row.id === "group_1");
   assert.deepEqual(report.bingo.words, Array.from({ length: 25 }, (_, i) => ownBoard.cells[String(i)]));
+  // 실제 판을 그릴 자료 — 불린 칸 번호(오름차순)와 완성된 줄의 열쇠, 부른 낱말 수 · 빙고 중인가(선생님 요청 · 2026년 12월)
+  assert.equal(report.bingo.lineKeys.length, report.bingo.lines);
+  assert.ok(report.bingo.marked.length >= (report.bingo.lines ? 5 : 0)); // 줄끼리 칸을 나눠 쓸 수 있어 줄 수 × 5보다 적을 수 있음
+  assert.deepEqual(report.bingo.marked, [...report.bingo.marked].sort((x, y) => x - y));
+  assert.ok(report.bingo.marked.every((i) => report.bingo.words[i]));
+  assert.equal(report.bingo.playing, true);
+  assert.ok(report.bingo.called > 0);
   activityOf(data, "bingo").groupMode = "solo";
   assert.equal(reportOf(data, "bingo").bingo.groupResult, false);
+  assert.equal(reportOf(data, "bingo").groupName, null); // 개별 활동의 1인 판에는 모둠 이름을 달지 않음
 });
 
 test("브레인라이팅의 탈반 주인과 미배정 학생에게 다른 기여를 섞지 않는다", () => {
