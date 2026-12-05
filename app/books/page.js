@@ -25,7 +25,7 @@ import ReadingHub from "@/components/reading/ReadingHub";
 import TeacherReadingView from "@/components/reading/TeacherReadingView";
 import ReadingLeaderboard from "@/components/reading/ReadingLeaderboard";
 import AdminSettingsPanel from "@/components/AdminSettingsPanel";
-import { readingEnabled, rankingEnabled, bookSearchEnabled, bookActivitiesOn, fruitBasketOn, plazaOn, plazaNeedsSync, classroomOn, classroomRollToday, hideoutOn, plazaTalkOn } from "@/lib/reading";
+import { readingEnabled, rankingEnabled, bookSearchEnabled, bookActivitiesOn, fruitBasketOn, plazaOn, plazaNeedsSync, classroomOn, classroomRollToday, hideoutOn, plazaTalkOn, plazaAnon, plazaScope, plazaShareGroup } from "@/lib/reading";
 import { abandonClassroomMove, feedClassroomMove, useClassroomMove, watchClassroomMove } from "@/lib/classroomMoveStore";
 import { classroomMoveShown } from "@/lib/classroomMove";
 import { characterChoiceEnabled } from "@/lib/readingCharacter";
@@ -664,6 +664,15 @@ function BooksPageInner() {
       setToast("모두 옮기지 못했어요. 잠시 뒤 다시 해 주세요.");
     }
   }
+  // 책 광장의 이름 표시 · 함께 읽기 범위(lib/reading.js — 관리자 설정의 '책 광장'). 익명이면 학생은 서버가 건넨 별명만 보고,
+  // 선생님은 '모든 반 함께'일 때 함께 읽는 반들(group — 둘 이상일 때만)을 모아 봅니다. 학생은 선생님의 다른 반을 모릅니다(null).
+  const plazaAnonHere = plazaAnon(currentClass);
+  const plazaScopeHere = plazaScope(currentClass);
+  const plazaShare = useMemo(() => {
+    const group = admin && plazaAnonHere && plazaScopeHere === "all"
+      ? plazaShareGroup(currentClass, myClassesAll).map((c) => ({ id: c.id, name: c.name || "" })) : [];
+    return { anon: plazaAnonHere, scope: plazaScopeHere, group: group.length > 1 ? group : null };
+  }, [admin, plazaAnonHere, plazaScopeHere, currentClass, myClassesAll]);
   // 무대에 넘기는 묶음 — 교실을 끈 반은 on: false(광장만).
   const classroomProps = {
     on: classroomOn(currentClass),
@@ -1279,14 +1288,14 @@ function BooksPageInner() {
             <TeacherReadingView classId={classId} user={user} roster={roster} ownClasses={myClassesAll}
               introHeading={teacherReadingHeading}
               studentUid={searchParams.get("student")} onPickStudent={(uid) => patchBooksQuery({ student: uid }, { replace: true })} bookSearchOn={bookSearchEnabled(currentClass)}
-              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} initialTab={searchParams.get("tab") || "library"} classroom={classroomProps}
+              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} initialTab={searchParams.get("tab") || "library"} classroom={classroomProps} plazaShare={plazaShare}
               plazaCall={plazaCall} petOn={petOn} petFeed={petFeed} onToast={setToast} onTabChange={syncReadingTab}
               activities={liveActivities} onOpenActivity={goToActivity}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
           ) : readingOpen ? (
             <ReadingHub key={`${classId}:${myUid}`} classId={classId} user={user} isTeacher={admin} bookSearchOn={bookSearchEnabled(currentClass)} petOn={petOn}
               petFeed={petFeed} myFruit={myFruit} petPreview={petPreview}
-              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps}
+              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps} plazaShare={plazaShare}
               plazaCall={plazaCall} classControls={pageClassControls}
               activities={booksHidden ? [] : liveActivities} onOpenActivity={booksHidden ? undefined : goToActivity} activitiesOn={!booksHidden}
               initialBookId={searchParams.get("book")} initialTab={searchParams.get("tab") || "library"} onTabChange={syncReadingTab}

@@ -597,7 +597,17 @@ service cloud.firestore {
                && (!keys.hasAny(['hideoutEnabled']) || d.get('hideoutEnabled', null) is bool)
                && (!keys.hasAny(['classroomCallAt'])
                    || (d.get('classroomCallAt', null) is number && d.classroomCallAt >= 0))
-               && (!keys.hasAny(['readingMapTheme']) || d.get('readingMapTheme', null) in ['continent', 'cloud-islands']);
+               && (!keys.hasAny(['readingMapTheme']) || d.get('readingMapTheme', null) in ['continent', 'cloud-islands'])
+               && (!keys.hasAny(['plazaNameMode']) || d.get('plazaNameMode', null) in ['real', 'anon'])
+               && (!keys.hasAny(['plazaScope']) || d.get('plazaScope', null) in ['class', 'all']);
+      }
+      // 책 광장의 이름 표시(plazaNameMode — 실명 · 익명)와 함께 읽기 범위(plazaScope — 반별 · 모든 반 함께) — lib/reading.js.
+      //  · '모든 반 함께'는 **익명일 때만**(다른 반 학생의 실명이 보이면 안 됨).
+      //  · 이름 표시는 **처음 적을 때만** 화면이 씁니다(값이 없던 반 — 새 반에 선생님의 값을 옮겨 적을 때). 이미 적힌 값을 바꾸거나
+      //    지우는 것은 받지 않습니다 — 익명으로 쓴 글이 실명으로 드러나지 않게, 다시 고르기는 서버가 '광장에 글이 하나도 없음'을
+      //    확인한 뒤에만 합니다(/api/reading/plaza의 nameMode — Admin SDK는 규칙을 거치지 않음).
+      function plazaShareOk(d) {
+        return d.get('plazaScope', 'class') != 'all' || d.get('plazaNameMode', 'real') == 'anon';
       }
       // 펫 먹이의 쉰 기간이 바뀌는 차례 — 고칠 때만(만들 때는 이 세 칸을 받지 않음 · 아래 create).
       //  · 다시 켠 때(petFeedOnAt)는 비어 있을 때만 적고, 지우는 것은 쉰 기간을 목록으로 옮길 때뿐
@@ -629,16 +639,20 @@ service cloud.firestore {
       function readingSettingValid() {
         let changed = request.resource.data.diff(resource.data).affectedKeys();
         return classSettingsShapeOk(request.resource.data, changed)
+               && plazaShareOk(request.resource.data)
+               && (!changed.hasAny(['plazaNameMode']) || resource.data.get('plazaNameMode', null) == null)
                && petFeedPauseFlowOk(changed)
                && (!changed.hasAny(['bookActivitiesEnabled', 'readingEnabled', 'rankingEnabled', 'characterEnabled', 'bookSearchEnabled', 'fruitBasketEnabled', 'petEnabled', 'readingTopEnabled', 'plazaEnabled', 'plazaTalkEnabled', 'classroomEnabled', 'hideoutEnabled', 'classroomCallAt', 'readingMapTheme',
-                                    'petFeedEnabled', 'petRestWeekend', 'petRests', 'petReadPages', 'petReadChars', 'petPreviewEnabled'])
+                                    'petFeedEnabled', 'petRestWeekend', 'petRests', 'petReadPages', 'petReadChars', 'petPreviewEnabled',
+                                    'plazaNameMode', 'plazaScope'])
                    || (resource.data.get('archived', false) != true
                        && request.resource.data.get('archived', false) != true));
       }
       allow create: if isTeacher() && request.resource.data.createdBy == uid()
                     && request.resource.data.get('readingEnabled', false) == false
                     && !request.resource.data.keys().hasAny(['petFeedOffAt', 'petFeedOnAt', 'petFeedPauses'])
-                    && classSettingsShapeOk(request.resource.data, request.resource.data.keys());
+                    && classSettingsShapeOk(request.resource.data, request.resource.data.keys())
+                    && plazaShareOk(request.resource.data);
       allow update: if (isAdmin()
                     || (isTeacher() && resource.data.createdBy == uid()))
                     && readingSettingValid();
@@ -666,15 +680,24 @@ service cloud.firestore {
       //   · 담당 교사 · 관리자: 늘(꺼 둔 동안에도 이름 맞추기 · 탈퇴 정리가 읽어야 함).
       //  탈퇴(지우기) · 이름 맞추기(이름표 고치기) · 반 완전 삭제는 아래 와일드카드 규칙이 그대로 받습니다
       //  (기록이 uid · ownerUid · name · studentId 칸을 씀). 시험 tests/rules/plaza.test.mjs.
-      function plazaOpenHere() {
+      //  **익명 광장**(이름 표시 plazaNameMode가 'anon' — 선생님 요청 · 2026년 12월)에서는 학생이 이 사본을 읽지 못합니다 —
+      //  사본에는 실명 · 학번 · 계정 번호가 그대로 있어, 학생은 서버가 걸러서 건네는 것만 봅니다(/api/reading/plaza의 feed · book ·
+      //  lib/readingPlazaAnon.js). **이 조건을 풀지 마세요** — 풀면 익명 광장의 글쓴이가 개발자 도구에 그대로 보입니다.
+      //  제 목록 한 장(plazaShelves/{내 uid} — 내 책의 댓글 수)만은 익명 광장에서도 읽습니다(제 이름뿐).
+      function plazaOnHere() {
         let c = get(/databases/$(database)/documents/classes/$(cId)).data;
         return c.get('readingEnabled', false) == true && c.get('plazaEnabled', false) == true;
+      }
+      function plazaOpenHere() {
+        let c = get(/databases/$(database)/documents/classes/$(cId)).data;
+        return c.get('readingEnabled', false) == true && c.get('plazaEnabled', false) == true
+               && c.get('plazaNameMode', 'real') != 'anon';
       }
       function plazaReader() {
         return signedIn() && (isAdmin() || ownsClass(cId) || (isClassMember(cId) && plazaOpenHere()));
       }
       match /plazaShelves/{studentUid} {
-        allow read: if plazaReader();
+        allow read: if plazaReader() || (signedIn() && studentUid == uid() && isClassMember(cId) && plazaOnHere());
         allow create, update, delete: if false;
       }
       match /plazaBooks/{bookKey} {
@@ -1115,6 +1138,14 @@ service cloud.firestore {
     //  · 생성: 최고 관리자 또는 개설 교사(보관된 반은 발급 불가). 코드는 영어 대문자 · 숫자 6~12자
     //  · 수정: 최고 관리자 또는 개설 교사 — 교사는 유효기간(expiresAt)만(다른 반으로 돌려 적지 못하게)
     //  · 삭제: 최고 관리자 또는 개설 교사(보관 · 재발급 · 직접 정하기 때 옛 코드를 지우는 데 필요)
+    // 익명 광장의 규칙이 게시되었는지 앱이 알아보는 자리 — 이 줄이 있는 규칙에서만 읽기(get)가 통과합니다(문서는 없어도 됨).
+    // 선생님이 이름 표시를 '익명'으로 고르기 전에 앱이 이것을 읽어 보고, 막히면(옛 규칙 — 학생이 사본을 아직 곧바로 읽음)
+    // 익명을 고르지 못하게 합니다(lib/data/plaza.js의 plazaAnonRulesReady). 같은 config 아래의 다른 문서(교사 가입 코드 ·
+    // 익명 광장의 비밀 열쇠 config/plazaAlias)는 여전히 아무도 못 읽습니다.
+    match /config/plazaAnonRules {
+      allow get: if signedIn();
+    }
+
     match /joinCodes/{code} {
       // 로그인한 사람은 누구나 '정확한 코드로 1건' 읽을 수 있습니다 — 학생이
       // 반을 찾는 길이고, 교사가 새 코드가 겹치는지 볼 때도 씁니다.
