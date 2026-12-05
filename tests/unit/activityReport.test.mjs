@@ -180,3 +180,13 @@ test("가로세로 낱말 퀴즈는 실제 퍼즐판을 그릴 자료를 싣는�
   assert.ok(x.solvedKeys.every((k) => typeof k === "string"));
   assert.ok(x.myHints >= x.myHintsDone);
 });
+
+test("마인드맵은 숫자 세 칸(가지 · 가장 깊은 단계 · 그림)을 싣는다", () => {
+  const data = fixture();
+  const report = reportOf(data, "mindmap");
+  const nodes = report.map.nodes;
+  assert.ok(report.mapStats);
+  assert.equal(report.mapStats.branches, nodes.filter((node) => node.parentId !== null && (node.text.trim() || node.image)).length);
+  assert.ok(report.mapStats.depth >= 1);
+  assert.equal(report.mapStats.images, nodes.filter((node) => node.image).length);
+});
