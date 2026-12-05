@@ -10,11 +10,14 @@ const storage = () => {
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
 };
 
-test("아지트는 명시적으로 켠 운영 반에서 책 나눔·광장·교실이 모두 켜져야 열림", () => {
+test("아지트는 명시적으로 켠 운영 반에서 책 나눔·광장이 켜져야 열림 — 교실과는 따로", () => {
   assert.equal(hideoutOn(enabled), true);
   assert.equal(hideoutOn(null), false);
   assert.equal(hideoutOn({ readingEnabled: true, plazaEnabled: true, classroomEnabled: true }), false);
-  for (const key of Object.keys(enabled)) {
+  // 교실을 꺼도 아지트는 열림(선생님 요청 · 2026년 12월 — 광장의 포털로 감)
+  assert.equal(hideoutOn({ ...enabled, classroomEnabled: false }), true);
+  assert.equal(hideoutOn({ readingEnabled: true, plazaEnabled: true, hideoutEnabled: true }), true);
+  for (const key of ["readingEnabled", "plazaEnabled", "hideoutEnabled"]) {
     assert.equal(hideoutOn({ ...enabled, [key]: false }), false, key);
     assert.equal(hideoutOn({ ...enabled, [key]: "true" }), false, key);
   }
