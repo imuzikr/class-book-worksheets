@@ -17,7 +17,15 @@ import { SHELF_FRONT, flyStart } from "@/lib/landingShelf";
 // 표지 — 책장 속 책의 오른쪽 면과 펼치기 전의 닫힌 책이 같은 것을 씁니다(크기는 부모의 font-size를 따름)
 export function BookCover({ book }) {
   return (
-    <span className="lsc" style={{ "--c": book.color, "--ink": book.ink }}>
+    // 사진판의 책은 표지의 바탕이 사진에서 만든 결(cover)이고, 책등 · 표지의 색을 꾸밈색(color)과 따로 가집니다
+    <span
+      className={`lsc${book.cover ? " lsc--photo" : ""}`}
+      style={{
+        "--c": book.spineColor || book.color,
+        "--ink": book.coverInk || book.ink,
+        "--cover": book.cover ? `url("${book.cover}")` : undefined,
+      }}
+    >
       <span className="lsc-frame" />
       <span className="lsc-title">{book.name}</span>
       <span className="lsc-rule" />
@@ -167,7 +175,7 @@ export default function LandingBookDialog({ book, page, pages, from, getFrom, on
   return createPortal(
     <div
       className={`lso-backdrop is-${phase}`}
-      style={{ "--c": book.color, "--ink": book.ink }}
+      style={{ "--c": book.color, "--ink": book.ink, "--spine": book.spineColor || undefined }}
       onMouseDown={(e) => { if (e.target === e.currentTarget || e.target.classList.contains("lso-stage")) close(false); }}
     >
       <div className="lso-stage">
@@ -194,7 +202,13 @@ export default function LandingBookDialog({ book, page, pages, from, getFrom, on
           </div>
 
           {/* 책등 — 날아오는 동안에만 보입니다 */}
-          <div className="lso-spine" aria-hidden="true"><span>{book.name}</span></div>
+          <div
+            className="lso-spine"
+            style={book.spine ? { backgroundImage: `url("${book.spine}")`, backgroundSize: "100% 100%", color: book.coverInk || undefined } : undefined}
+            aria-hidden="true"
+          >
+            <span>{book.name}</span>
+          </div>
 
           {/* 표지 — 앞면은 표지 그림, 뒷면(안쪽)이 왼쪽 쪽 */}
           <div className="lso-cover">
