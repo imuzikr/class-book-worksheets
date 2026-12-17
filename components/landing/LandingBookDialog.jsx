@@ -12,18 +12,20 @@
 // =============================================================
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SHELF_TURN, flyStart } from "@/lib/landingShelf";
+import { SHELF_FRONT, flyStart } from "@/lib/landingShelf";
 
 // 표지 — 책장 속 책의 오른쪽 면과 펼치기 전의 닫힌 책이 같은 것을 씁니다(크기는 부모의 font-size를 따름)
 export function BookCover({ book }) {
   return (
     <span className="lsc" style={{ "--c": book.color, "--ink": book.ink }}>
-      <span className="lsc-band">책이을</span>
+      <span className="lsc-frame" />
       <span className="lsc-title">{book.name}</span>
+      <span className="lsc-rule" />
       <span className="lsc-sub">{book.sub}</span>
       <span className={`lsc-art${book.art.kind === "pets" ? " lsc-art--pets" : ""}`}>
         <img src={book.art.thumb} alt="" decoding="async" />
       </span>
+      <span className="lsc-mark">책이을</span>
     </span>
   );
 }
@@ -54,7 +56,8 @@ function BookArt({ art }) {
 
 const FLY_MS = 620;
 const FLIP_MS = 620; // 표지를 덮는 시간 — CSS .lso-cover의 transition과 같아야 합니다
-const START_TURN = 90 - SHELF_TURN; // 책장에서 책등이 SHELF_TURN만큼 돌아 있었으니, 표지는 그 나머지만큼 비스듬히
+// 책장에서 책등이 turn도만큼 돌아 있었으니 표지는 그 나머지만큼 비스듬히 — 정면을 보고 있었으면 0(그대로 커지며 옴)
+const startTurn = (rect) => Math.max(0, Math.min(SHELF_FRONT, SHELF_FRONT - (rect?.turn ?? 0)));
 
 export default function LandingBookDialog({ book, page, pages, from, getFrom, onClosed, onStart }) {
   const bookRef = useRef(null);
@@ -82,7 +85,7 @@ export default function LandingBookDialog({ book, page, pages, from, getFrom, on
     if (!el) return null;
     const s = flyStart(rect, el.getBoundingClientRect());
     return [
-      { transform: `translate(${s.dx.toFixed(1)}px, ${s.dy.toFixed(1)}px) scale(${s.scale.toFixed(4)}) rotateY(${START_TURN}deg)` },
+      { transform: `translate(${s.dx.toFixed(1)}px, ${s.dy.toFixed(1)}px) scale(${s.scale.toFixed(4)}) rotateY(${startTurn(rect).toFixed(1)}deg)` },
       { transform: "translate(0px, 0px) scale(1) rotateY(0deg)" },
     ];
   }, []);

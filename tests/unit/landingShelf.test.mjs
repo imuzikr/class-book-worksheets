@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
   SHELF_BOOKS, SHELF_GAP, SHELF_TURN,
-  bookFootprint, flyStart, shelfExtra, shelfHit, shelfLayout, shelfScale, springSettled, springStep,
+  bookFootprint, flyStart, frontPose, frontZoom, shelfExtra, shelfHit, shelfLayout, shelfScale, springSettled, springStep,
 } from "@/lib/landingShelf.js";
 
 test("책 목록 — 열쇠가 겹치지 않고, 이름은 화면의 낱말 그대로, 그림 파일이 있다", () => {
@@ -136,4 +136,35 @@ test("날아오는 출발 자세 — 가운데와 높이를 맞춘다", () => {
   assert.equal(s.dx, 160 - 675);
   assert.equal(s.dy, 480 - 350);
   assert.deepEqual(flyStart(null, to), { dx: 0, dy: 0, scale: 1 });
+});
+
+test("정면 — 표지가 제 자리 한가운데에 오고, 표지 위에 있는 동안은 그 책", () => {
+  for (let a = 0; a < SHELF_BOOKS.length; a += 1) {
+    const b = SHELF_BOOKS[a];
+    const on = shelfLayout(SHELF_BOOKS, a);
+    const pose = frontPose(on, SHELF_BOOKS, a);
+    assert.ok(frontZoom(b) > 1 && frontZoom(b) < 1.2);
+    const center = on.lefts[a] + on.widths[a] / 2;
+    assert.ok(Math.abs((pose.left + pose.right) / 2 - center) < 1e-6, `가운데 ${a}`);
+    assert.ok(Math.abs(pose.right - pose.left - b.depth * pose.zoom) < 1e-6);
+    // 표지의 양 끝 바로 안쪽은 이웃의 자리지만, 표지를 붙들면 이 책
+    const hold = { index: a, left: pose.left, right: pose.right };
+    for (const x of [pose.left + 1, center, pose.right - 1]) assert.equal(shelfHit(on, x, { hold }), a);
+    // 표지 바깥은 지금까지대로
+    if (a < SHELF_BOOKS.length - 1) assert.equal(shelfHit(on, pose.right + 2, { hold }), shelfHit(on, pose.right + 2));
+    // 표지를 벗어나 옆 책으로 넘어간 자리는, 그 책이 빠져나온 자리에서도 그 책(되돌아오며 떨리지 않음)
+    if (a < SHELF_BOOKS.length - 1) {
+      const x = pose.right + 2;
+      const next = shelfHit(on, x, { hold });
+      assert.ok(next > a);
+      assert.equal(shelfHit(shelfLayout(SHELF_BOOKS, next), x), next);
+    }
+    if (a > 0) {
+      const x = pose.left - 2;
+      const prev = shelfHit(on, x, { hold });
+      assert.ok(prev < a);
+      assert.equal(shelfHit(shelfLayout(SHELF_BOOKS, prev), x), prev);
+    }
+  }
+  assert.equal(frontPose(shelfLayout(SHELF_BOOKS, 0), SHELF_BOOKS, 99), null);
 });

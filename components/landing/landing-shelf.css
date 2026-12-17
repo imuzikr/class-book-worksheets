@@ -1,22 +1,44 @@
 /* =============================================================
    대문의 책장 (시안 · 선생님 요청 2026년 12월) — components/landing/LandingBookshelf.jsx · LandingBookDialog.jsx
    -------------------------------------------------------------
-   .ls-*  책장(틀 · 뒤판 · 선반 · 책등 · 빠져나오며 드러나는 표지)
+   .ls-*  책장(틀 · 뒤판 · 선반 · 책등 · 윗면의 종이 · 빠져나오며 드러나는 표지)
    .lsc-* 표지(책장 속 책의 오른쪽 면과 꺼낸 책이 함께 씀 — 크기는 부모의 font-size)
    .lso-* 꺼낸 책이 가운데에서 펼쳐지는 창
-   · 책의 자리(x)와 도는 각(--turn · --k 0~1)은 화면 조각이 스프링으로 적습니다. 여기서는 그 값을 받아 그리기만 합니다.
-   · 책 한 권이 제 원근(transform의 perspective())을 가집니다 — 책끼리 3D 공간을 나누지 않아 겹치는 차례가
-     z-index 그대로입니다. 책에 filter를 걸지 마세요(3D가 납작해져 표지가 사라집니다).
+   · 책의 자리(x)와 자세(도는 각 · 앞으로 나온 거리)는 화면 조각이 스프링으로 적습니다. --k(0~1 비스듬히 빠져나온 만큼) ·
+     --f(0~1 거기서 정면까지 돈 만큼)는 그늘 · 그림자에만 씁니다.
+   · 책은 실물처럼(선생님 요청) — 사진이 아니라 그려서 만듭니다: 천 장정의 결(SVG 잡음 + 올 무늬) · 둥근 책등의 빛 ·
+     종이 이름표 · 돋은 띠 · 금박 · 윗면의 종이. 그림 파일을 더하지 않습니다.
+   · 책 한 권이 제 원근(.ls-eye의 perspective)을 가집니다 — 책끼리 3D 공간을 나누지 않아 겹치는 차례가 z-index
+     그대로입니다. 눈은 책등 한가운데 앞, 선반에서 --ls-eye만큼 위(윗면의 종이가 살짝 보임). 값은 lib/landingShelf.js.
+     .ls-book에 filter · overflow · opacity를 걸지 마세요(3D가 납작해져 표지 · 윗면이 사라집니다).
    · 책장을 줄이는 배율(--ls-scale)은 화면 조각이 책장 폭을 재어 줍니다(lib/landingShelf.js의 shelfScale).
    ============================================================= */
+
+.ls,
+.lso-backdrop {
+  /* 천의 잔결 — 검은 잡음(투명도만 다름) */
+  --ls-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 천의 올 — 가로 · 세로 1px 줄 */
+  --ls-weave:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
+  /* 금박 */
+  --ls-gilt: linear-gradient(100deg, #f4dc94, #c2932f 28%, #fff1bd 48%, #b3842a 70%, #ecd07c);
+  --ls-gilt-line: #d8b45a;
+}
 
 .ls {
   --ls-band: 384px;
   --ls-scale: 1;
   --ls-half: 320px;
-  --ls-wood: #b98a5e;
-  --ls-wood-dark: #94683f;
-  --ls-wood-light: #d9b58a;
+  --ls-persp: 1300px;
+  --ls-eye: 430px;
+  --ls-wood: #a97a4e;
+  --ls-wood-dark: #7d5633;
+  --ls-wood-light: #caa274;
+  /* 나뭇결 — 가로로 긴 결(틀 · 선반) · 세로로 긴 결(뒤판) */
+  --ls-grain-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .13 0 0 0 0 .04 1.7 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='600' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --ls-grain-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='600'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .007' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .07 1.05 0 0 0 -.46'/%3E%3C/filter%3E%3Crect width='240' height='600' filter='url(%23g)'/%3E%3C/svg%3E");
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
@@ -26,38 +48,45 @@
 .ls-case {
   position: relative;
   padding: 14px 14px 0;
-  border-radius: 20px 20px 12px 12px;
+  border-radius: 14px 14px 8px 8px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 30%),
-    linear-gradient(90deg, var(--ls-wood-dark), var(--ls-wood) 6%, var(--ls-wood) 94%, var(--ls-wood-dark));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 16px),
+    linear-gradient(90deg, rgba(40, 22, 8, 0.36), rgba(40, 22, 8, 0) 14px, rgba(40, 22, 8, 0) calc(100% - 14px), rgba(40, 22, 8, 0.36)),
+    var(--ls-grain-h),
+    var(--ls-wood);
   box-shadow:
-    0 2px 0 rgba(255, 255, 255, 0.35) inset,
-    0 30px 60px -28px rgba(60, 40, 20, 0.45),
-    0 6px 16px rgba(60, 40, 20, 0.12);
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 34px 60px -30px rgba(50, 30, 12, 0.55),
+    0 8px 18px rgba(50, 30, 12, 0.16);
 }
 
-/* 뒤판 — 책들이 서는 깊은 칸 */
+/* 뒤판 — 책들이 서는 깊은 칸(세로 널을 이어 붙인 나무) */
 .ls-back {
   position: relative;
   height: calc(var(--ls-band) * var(--ls-scale));
-  border-radius: 10px 10px 0 0;
+  border-radius: 4px 4px 0 0;
   background:
-    repeating-linear-gradient(90deg, rgba(120, 84, 50, 0) 0 118px, rgba(120, 84, 50, 0.1) 118px 120px),
-    linear-gradient(180deg, #e9d6ba, #f2e4cd 55%, #ead8bd);
+    repeating-linear-gradient(90deg, rgba(70, 42, 18, 0) 0 148px, rgba(70, 42, 18, 0.34) 148px 149px, rgba(255, 255, 255, 0.16) 149px 150px),
+    var(--ls-grain-v),
+    linear-gradient(180deg, #c4a274, #d6b88c 50%, #c9a87c);
   box-shadow:
-    inset 0 18px 30px -12px rgba(70, 45, 20, 0.42),
-    inset 14px 0 22px -14px rgba(70, 45, 20, 0.34),
-    inset -14px 0 22px -14px rgba(70, 45, 20, 0.34);
+    inset 0 26px 34px -14px rgba(40, 22, 8, 0.6),
+    inset 18px 0 26px -16px rgba(40, 22, 8, 0.5),
+    inset -18px 0 26px -16px rgba(40, 22, 8, 0.5),
+    inset 0 -30px 40px -30px rgba(40, 22, 8, 0.4);
 }
 
-/* 선반 — 책이 놓이는 널 */
+/* 선반 — 책이 놓이는 널(윗면이 살짝 보이고 앞마구리가 두껍게) */
 .ls-board {
   position: relative;
-  height: 24px;
+  height: 26px;
   margin: 0 -14px;
-  border-radius: 0 0 12px 12px;
-  background: linear-gradient(180deg, var(--ls-wood-light) 0 7px, var(--ls-wood) 7px 100%);
-  box-shadow: inset 0 -5px 8px -3px rgba(60, 40, 20, 0.35);
+  border-radius: 0 0 8px 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0 1px, rgba(255, 255, 255, 0) 1px 8px, rgba(40, 22, 8, 0.3) 8px 9px, rgba(40, 22, 8, 0) 9px 100%),
+    var(--ls-grain-h),
+    linear-gradient(180deg, var(--ls-wood-light) 0 8px, var(--ls-wood) 8px 100%);
+  box-shadow: inset 0 -6px 9px -3px rgba(40, 22, 8, 0.5);
 }
 
 /* 책들이 서는 칸 — 마우스를 여기서 받습니다. 좁은 화면은 통째로 줄입니다(아래 가운데가 기준). */
@@ -81,6 +110,17 @@
   inset: 0;
   pointer-events: none; /* 마우스는 .ls-stage가 좌표로 고릅니다 */
 }
+/* 책들이 뒤판에 드리우는 그늘 */
+.ls-books::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - var(--ls-half) - 10px);
+  right: calc(50% - var(--ls-half) - 30px);
+  top: 8%;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(40, 22, 8, 0), rgba(40, 22, 8, 0.34) 40%, rgba(40, 22, 8, 0.44));
+  filter: blur(16px);
+}
 
 .ls-slot {
   position: absolute;
@@ -96,26 +136,32 @@
 .ls-slot::before {
   content: "";
   position: absolute;
-  left: -4px;
-  right: -8px;
-  bottom: -3px;
-  height: 8px;
+  left: -3px;
+  right: -9px;
+  bottom: -4px;
+  height: 9px;
   border-radius: 50%;
-  background: rgba(70, 45, 20, 0.28);
+  background: rgba(40, 22, 8, 0.5);
   filter: blur(4px);
 }
 
-/* 책 — 왼쪽 모서리를 축으로 돌며(--turn) 조금 앞으로 나옵니다(--k) */
-.ls-book {
+/* 눈 — 책등 한가운데 앞, 선반에서 --ls-eye만큼 위 */
+.ls-eye {
   position: relative;
-  display: block;
-  color: var(--ink);
-  transform-style: preserve-3d;
-  transform-origin: 0 62%;
-  transform: perspective(1300px) translateZ(calc(var(--k, 0) * 38px)) rotateY(var(--turn, 0deg));
+  perspective: var(--ls-persp);
+  perspective-origin: 50% calc(100% - var(--ls-eye));
 }
 
-/* 책등 */
+/* 책 — 왼쪽 모서리를 축으로 돕니다(자세는 화면 조각이 transform으로 적음) */
+.ls-book {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+}
+
+/* 책등 — 가운데가 볼록해 왼쪽에 빛이 맺히고 양 끝이 어둡습니다 */
 .ls-spine {
   position: absolute;
   inset: 0;
@@ -123,61 +169,144 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0 13px;
-  border-radius: 5px 3px 3px 5px;
+  padding: 13px 0 11px;
+  border-radius: 2px;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.24), rgba(255, 255, 255, 0.16) 16%, rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, 0.18)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.46) 0, rgba(0, 0, 0, 0.14) 8%, rgba(255, 255, 255, 0.22) 22%, rgba(255, 255, 255, 0.06) 42%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.18) 86%, rgba(0, 0, 0, 0.44) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0, rgba(0, 0, 0, 0) 9px, rgba(0, 0, 0, 0) calc(100% - 16px), rgba(0, 0, 0, 0.34) 100%),
+    var(--ls-noise),
+    var(--ls-weave),
     var(--c);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  background-size: auto, auto, 180px 180px, auto, auto, auto;
   overflow: hidden;
 }
-/* 위아래의 금박 띠 */
-.ls-spine::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 58px;
-  bottom: 40px;
-  border-top: 2px solid rgba(255, 244, 214, 0.7);
-  border-bottom: 2px solid rgba(255, 244, 214, 0.7);
-  pointer-events: none;
-}
-/* 돌아갈수록 책등은 조금 어두워집니다 */
+/* 돌아갈수록 책등은 어두워집니다 */
 .ls-spine::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: #000;
-  opacity: calc(var(--k, 0) * 0.16);
+  background: #120a04;
+  opacity: calc(var(--k, 0) * 0.14 + var(--f, 0) * 0.5);
   pointer-events: none;
 }
 .ls-spine-mark {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: #fffaf2;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  background: #f6ecd4;
+  box-shadow: 0 0 0 1.5px var(--ls-gilt-line), 0 0 0 3px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 .ls-spine-title {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ls-spine-title > span {
   writing-mode: vertical-rl;
   text-orientation: upright;
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   line-height: 1;
   white-space: nowrap;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+  /* 눌러 찍은 글자 — 위는 어둡게 패이고 아래에 빛 */
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .ls-spine-foot {
-  font-size: 10.5px;
+  position: relative;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  opacity: 0.86;
+  letter-spacing: 0.1em;
   white-space: nowrap;
+  background: var(--ls-gilt);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.4));
+}
+
+/* 책등 1 — 종이 이름표를 붙인 책 */
+.ls-book--label .ls-spine::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50px;
+  bottom: 30px;
+  border-top: 1.5px solid var(--ls-gilt-line);
+  border-bottom: 1.5px solid var(--ls-gilt-line);
+  opacity: 0.85;
+}
+.ls-book--label .ls-spine-title {
+  width: calc(100% - 16px);
+  padding: 14px 0 15px;
+  border-radius: 1.5px;
+  background: linear-gradient(90deg, #e6d8b6, #f8f0db 30%, #f3e8cd 70%, #dfcfaa);
+  box-shadow: 0 0 0 0.5px rgba(40, 22, 8, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 3px #f3e8cd, inset 0 0 0 4px rgba(90, 58, 26, 0.6);
+}
+.ls-book--label .ls-spine-title > span {
+  color: #3b2a1c;
+  text-shadow: none;
+  font-size: 19px;
+}
+
+/* 책등 2 — 돋은 띠와 금박 글자 */
+.ls-book--bands .ls-spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06) 45%, rgba(0, 0, 0, 0.5)) 0 52px / 100% 7px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06) 45%, rgba(0, 0, 0, 0.5)) 0 68px / 100% 7px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06) 45%, rgba(0, 0, 0, 0.5)) 0 calc(100% - 56px) / 100% 7px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06) 45%, rgba(0, 0, 0, 0.5)) 0 calc(100% - 40px) / 100% 7px no-repeat,
+    linear-gradient(var(--ls-gilt-line), var(--ls-gilt-line)) 0 61.5px / 100% 1px no-repeat,
+    linear-gradient(var(--ls-gilt-line), var(--ls-gilt-line)) 0 calc(100% - 49.5px) / 100% 1px no-repeat;
+}
+/* 금박 글자는 단색으로 — 세로쓰기에 background-clip: text를 쓰면 크롬에서 아래 글자가 잘립니다(실측) */
+.ls-book--bands .ls-spine-title > span {
+  color: #e8ca76;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 244, 200, 0.22);
+}
+
+/* 책등 3 — 위아래에 다른 천을 댄 두 색 장정 */
+.ls-book--block .ls-spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--ls-gilt-line), var(--ls-gilt-line)) 0 54px / 100% 1.5px no-repeat,
+    linear-gradient(var(--ls-gilt-line), var(--ls-gilt-line)) 0 calc(100% - 34px) / 100% 1.5px no-repeat,
+    linear-gradient(rgba(20, 10, 4, 0.36), rgba(20, 10, 4, 0.36)) 0 0 / 100% 54px no-repeat,
+    linear-gradient(rgba(20, 10, 4, 0.36), rgba(20, 10, 4, 0.36)) 0 100% / 100% 34px no-repeat;
+}
+
+/* 윗면 — 책등의 위 모서리에서 뒤로 뻗은 면. 양쪽 표지(판지) 사이에 종이가 보입니다. */
+.ls-top {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 100%;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.22) 30%, rgba(0, 0, 0, 0.3)), var(--c);
+}
+.ls-top::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 3px;
+  bottom: 5px;
+  border-radius: 1px;
+  background:
+    linear-gradient(180deg, rgba(90, 60, 30, 0.34), rgba(90, 60, 30, 0) 30%),
+    repeating-linear-gradient(90deg, #f7f0de 0 1px, #dccfb0 1px 2px);
 }
 
 /* 앞표지 — 책등의 오른쪽 모서리에서 뒤로 뻗은 면. 꽂혀 있을 때는 옆으로 누워 안 보이고, 책이 돌면 드러납니다. */
@@ -188,17 +317,19 @@
   height: 100%;
   transform-origin: 0 50%;
   transform: rotateY(90deg);
-  border-radius: 2px 7px 7px 2px;
+  border-radius: 1px 4px 4px 1px;
   overflow: hidden;
   background: var(--c);
+  /* 정면으로 꺼내 들면 뒤의 책들에 그림자가 집니다 */
+  box-shadow: 0 0 calc(var(--f, 0) * 26px) calc(var(--f, 0) * 1px) rgba(24, 14, 6, calc(var(--f, 0) * 0.55));
 }
 /* 덜 돌았을 때는 그늘진 면 */
 .ls-cover::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: #1c120a;
-  opacity: calc(0.55 - var(--k, 0) * 0.55);
+  background: #120a04;
+  opacity: calc((1 - var(--k, 0)) * 0.55 + var(--k, 0) * (1 - var(--f, 0)) * 0.16);
   pointer-events: none;
 }
 
@@ -210,7 +341,7 @@
   height: 100%;
   padding: 0;
   border: 0;
-  border-radius: 5px 3px 3px 5px;
+  border-radius: 2px;
   background: transparent;
   cursor: pointer;
   pointer-events: none;
@@ -220,6 +351,11 @@
   outline: 3px solid #fff;
   outline-offset: -3px;
   box-shadow: 0 0 0 3px rgba(34, 50, 42, 0.85);
+}
+/* 정면을 보는 동안에는 책등이 옆으로 누워 초점 테가 안 보이므로 표지에도 두릅니다 */
+.ls-book:has(.ls-key:focus-visible) .ls-cover {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
 }
 
 /* 책장의 소품 */
@@ -231,20 +367,27 @@
   align-items: center;
   pointer-events: none;
 }
-.ls-decor--left { right: calc(50% + var(--ls-half) + 10px); }
-.ls-decor--right { left: calc(50% + var(--ls-half) + 14px); }
-.ls-decor--left img { display: block; width: 104px; height: 104px; margin-bottom: -10px; image-rendering: auto; }
-.ls-decor--right img { display: block; width: 62px; height: 62px; margin-bottom: -9px; }
-.ls-stack { display: flex; flex-direction: column; align-items: center; }
+.ls-decor--left { right: calc(50% + var(--ls-half) + 14px); }
+.ls-decor--right { left: calc(50% + var(--ls-half) + 18px); }
+.ls-decor--left img { display: block; width: 104px; height: 104px; margin-bottom: -10px; filter: drop-shadow(0 6px 5px rgba(40, 22, 8, 0.4)); }
+.ls-decor--right img { display: block; width: 62px; height: 62px; margin-bottom: -9px; filter: drop-shadow(0 4px 4px rgba(40, 22, 8, 0.4)); }
+/* 눕혀 쌓은 책 — 책등이 앞을 보는 세 권 */
+.ls-stack { display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 6px 6px rgba(40, 22, 8, 0.45)); }
 .ls-stack i {
   display: block;
-  height: 19px;
-  border-radius: 3px;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14), inset 9px 0 0 rgba(255, 255, 255, 0.16);
+  height: 21px;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.3)),
+    linear-gradient(90deg, transparent 0 14px, var(--ls-gilt-line) 14px 15px, transparent 15px calc(100% - 15px), var(--ls-gilt-line) calc(100% - 15px) calc(100% - 14px), transparent calc(100% - 14px)),
+    var(--ls-noise),
+    var(--ls-weave),
+    var(--c);
+  background-size: auto, auto, 180px 180px, auto, auto, auto;
 }
-.ls-stack i:nth-child(1) { width: 84px; background: #c9705a; margin-left: 10px; }
-.ls-stack i:nth-child(2) { width: 100px; background: #5c8a6a; margin-left: -6px; }
-.ls-stack i:nth-child(3) { width: 92px; background: #d6a94e; margin-left: 6px; }
+.ls-stack i:nth-child(1) { --c: #a9523f; width: 88px; margin-left: 10px; }
+.ls-stack i:nth-child(2) { --c: #486f55; width: 104px; margin-left: -6px; }
+.ls-stack i:nth-child(3) { --c: #b98c36; width: 96px; margin-left: 6px; }
 
 /* 책장 아래 한 줄 */
 .ls-caption {
@@ -254,7 +397,7 @@
   flex-wrap: wrap;
   gap: 4px 10px;
   min-height: 52px;
-  margin: 16px auto 0;
+  margin: 20px auto 0;
   padding: 0 12px;
   font-size: 15.5px;
   line-height: 1.6;
@@ -279,61 +422,104 @@
   .ls-hint--touch { display: inline; }
 }
 
-/* ── 표지(책장 속 책의 오른쪽 면 · 꺼낸 책의 앞면) — 크기는 em ── */
+/* ── 표지(책장 속 책의 오른쪽 면 · 꺼낸 책의 앞면) — 천 장정에 금박 테와 붙인 그림. 크기는 em ── */
 .lsc {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 1.15em 1em 1em 1.5em;
+  align-items: center;
+  padding: 1.75em 1.4em 1.2em 2.1em;
   color: var(--ink);
+  text-align: center;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.26) 0, rgba(0, 0, 0, 0) 0.45em, rgba(255, 255, 255, 0.2) 0.62em, rgba(255, 255, 255, 0) 0.9em),
-    linear-gradient(140deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.14)),
+    /* 책등 쪽 이음매의 홈 */
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0, rgba(0, 0, 0, 0.06) 0.28em, rgba(0, 0, 0, 0.4) 0.62em, rgba(255, 255, 255, 0.24) 0.8em, rgba(255, 255, 255, 0) 1.2em),
+    /* 왼쪽 위에서 드는 빛 */
+    linear-gradient(125deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.24)),
+    var(--ls-noise),
+    var(--ls-weave),
     var(--c);
-  text-align: left;
+  background-size: auto, auto, 180px 180px, auto, auto, auto;
   overflow: hidden;
 }
-.lsc-band {
-  align-self: flex-start;
-  padding: 0.28em 0.7em;
-  border-radius: 999px;
-  border: 0.09em solid color-mix(in srgb, var(--ink) 55%, transparent);
-  font-size: 0.6em;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
+/* 금박 두 줄 테 */
+.lsc-frame {
+  position: absolute;
+  inset: 0.8em 0.75em 0.8em 1.5em;
+  border: 0.08em solid var(--ls-gilt-line);
+  border-radius: 0.12em;
+  box-shadow: inset 0 0 0 0.16em transparent, inset 0 0 0 0.2em rgba(216, 180, 90, 0.75), 0 0.04em 0 rgba(0, 0, 0, 0.3);
+  pointer-events: none;
 }
 .lsc-title {
-  margin-top: 0.5em;
+  position: relative;
   font-family: var(--font-serif);
-  font-size: 2.05em;
+  font-size: 1.95em;
   font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
   word-break: keep-all;
-  text-shadow: 0 0.04em 0.06em rgba(0, 0, 0, 0.2);
+  /* 눌러 찍은 글자 */
+  text-shadow: 0 -0.035em 0 rgba(0, 0, 0, 0.4), 0 0.035em 0 rgba(255, 255, 255, 0.18);
+}
+.lsc-rule {
+  position: relative;
+  flex: none;
+  width: 2.6em;
+  height: 0.12em;
+  margin: 0.5em 0 0.45em;
+  background: var(--ls-gilt);
+  box-shadow: 0 0.04em 0 rgba(0, 0, 0, 0.35);
 }
 .lsc-sub {
-  margin-top: 0.5em;
-  font-size: 0.78em;
+  position: relative;
+  font-size: 0.72em;
   font-weight: 600;
   line-height: 1.35;
-  opacity: 0.92;
+  letter-spacing: 0.03em;
   word-break: keep-all;
+  text-shadow: 0 -0.05em 0 rgba(0, 0, 0, 0.3);
 }
+/* 표지에 붙인 그림 — 살짝 패인 자리에 금박 테 */
 .lsc-art {
+  position: relative;
   display: block;
+  flex: none;
+  width: 100%;
   margin-top: auto;
-  aspect-ratio: 4 / 3;
-  border-radius: 0.45em;
-  border: 0.2em solid rgba(255, 252, 244, 0.92);
-  background: #fffaf0;
-  box-shadow: 0 0.2em 0.5em rgba(0, 0, 0, 0.22);
+  aspect-ratio: 10 / 7;
+  border-radius: 0.14em;
+  background: #f6ecd4;
+  box-shadow: 0 0 0 0.09em rgba(0, 0, 0, 0.35), 0 0 0 0.2em var(--ls-gilt-line), 0 0 0 0.26em rgba(0, 0, 0, 0.25), 0 0.2em 0.4em rgba(0, 0, 0, 0.3);
   overflow: hidden;
 }
+.lsc-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0.12em 0.4em rgba(0, 0, 0, 0.4);
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 45%);
+  pointer-events: none;
+}
 .lsc-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lsc-art--pets img { object-fit: contain; transform: scale(1.25); }
+.lsc-art--pets img { object-fit: contain; transform: scale(1.2); }
+.lsc-mark {
+  position: relative;
+  flex: none;
+  margin-top: 0.85em;
+  font-size: 0.6em;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  white-space: nowrap;
+  background: var(--ls-gilt);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0.08em 0 rgba(0, 0, 0, 0.4));
+}
 
 /* ── 꺼낸 책이 펼쳐지는 창 ── */
 .lso-backdrop {
@@ -411,7 +597,7 @@
   -webkit-backface-visibility: hidden;
 }
 .lso-front {
-  border-radius: 3px 12px 12px 3px;
+  border-radius: 2px 6px 6px 2px;
   font-size: calc(var(--lso-h) / 20);
   box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.55);
 }
@@ -439,8 +625,13 @@
   place-items: center;
   transform-origin: 100% 50%;
   transform: rotateY(-90deg);
-  border-radius: 6px 3px 3px 6px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.24), rgba(255, 255, 255, 0.14) 18%, rgba(0, 0, 0, 0.12)), var(--c);
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.44), rgba(255, 255, 255, 0.2) 22%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.4)),
+    var(--ls-noise),
+    var(--ls-weave),
+    var(--c);
+  background-size: auto, 180px 180px, auto, auto, auto;
   color: var(--ink);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
