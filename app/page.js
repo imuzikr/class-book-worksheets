@@ -1,16 +1,14 @@
 "use client";
 
 // =============================================================
-// 메인 랜딩 페이지(대문) — 사진을 겹쳐 놓은 콜라주(선생님 요청 · 2026년 11월, 한때 화면 4분할)
+// 메인 랜딩 페이지(대문) — 책장(선생님 요청 · 2026년 12월, 한때 사진 콜라주 · 그 전에는 화면 4분할)
 //   - 상단 바(로고 · 로그인 · 회원가입 → 모달)
-//   - 왼쪽 글: 꼬리표 · 머리 제목 · 소개 한 줄(가입 · 로그인은 상단 바의 두 단추 — 한때 '생각 적어보기' 단추와
-//     가입 안내 한 줄이 더 있었는데 선생님 요청으로 걷었습니다)
-//   - 오른쪽 무대(.lp-stage): 함께 책 읽는 일러스트(public/landing-reading.webp)와 체험반에서 찍은
-//     책 광장 · 교실 · 개인 아지트의 장면을 사진처럼 크기 · 기울기를 달리해 겹쳐 놓고, 앱의 포털 그림 둘이
-//     세 공간을 잇습니다(목록 lib/landingScenes.js · 그림 public/landing/ — 만들기
-//     scripts/prepare-landing-art.mjs · 찍는 법 public/landing/README.md). 들어올 때 차례로 놓이고, 둥실
-//     떠 있고, 마우스를 따라 깊이마다 조금씩 움직입니다(--mx · --my — 손가락 화면 · 움직임 줄이기 기기는 안 함).
-//   - 좁은 화면은 글 아래 무대, 폰은 사진이 한 줄에 하나씩 엇갈려 쌓입니다(app/styles/01-base-landing-footer.css)
+//   - 가운데 글: 꼬리표 · 머리 제목 · 소개 한 줄(가입 · 로그인은 상단 바의 두 단추와 펼친 책의 '회원가입하고 시작하기')
+//   - 책장(components/landing/LandingBookshelf.jsx): 책등이 보이게 꽂힌 책 여섯 권 — 책 한 권이 책이을의 기능 하나.
+//     마우스를 올리면 그 책이 비스듬히 빠져나오고, 누르면 앞표지가 완전히 정면을 보고, 한 번 더 누르면 책이 꺼내져
+//     가운데에서 펼쳐집니다(왼쪽 쪽은 글 · 오른쪽 쪽은 그림). 책 목록 · 자리 셈은 lib/landingShelf.js,
+//     모양은 components/landing/landing-shelf.css. 펼친 쪽의 그림은 public/landing/의 장면과 앱의 그림을 다시 씁니다.
+//   - 좁은 화면은 책장을 통째로 줄이고, 펼친 책은 한 쪽짜리입니다. 움직임 줄이기 기기는 곧바로 바뀝니다.
 // -------------------------------------------------------------
 // 실서비스 모드: 구글 계정 하나로 로그인/회원가입합니다(lib/auth.js).
 // 학교 도메인 제한도 등록 코드도 없습니다 — 반에 들어가는 관문은 로그인 뒤
@@ -29,31 +27,7 @@ import { becomeTeacherWithCode } from "@/lib/store";
 import { isInAppBrowser } from "@/lib/browser";
 import SiteFooter from "@/components/SiteFooter";
 import { IconLogo } from "@/components/StatusIcons";
-import { LANDING_READING, LANDING_SCENES, LANDING_SCENE_SIZES, landingSceneImage } from "@/lib/landingScenes";
-
-// 무대의 사진 — 바깥(.lp-shot)은 자리 · 마우스 따라 움직임, 가운데 둘은 들어오기 · 둥실, 안쪽(.lp-print)은
-// 기울기 · 올려놓으면 반듯해지기를 맡습니다(움직임마다 다른 칸이라 서로 덮어쓰지 않음).
-function LandingShot({ kind, index, children }) {
-  return (
-    <div className={`lp-shot lp-shot--${kind}`} style={{ "--i": index }}>
-      <div className="lp-shot-in">
-        <div className="lp-shot-bob">
-          <figure className="lp-print">{children}</figure>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 앱의 포털(금테 그림 + 도는 빛) — 세 공간이 포털로 이어진다는 꾸밈입니다(누르는 곳 아님).
-function LandingPortal({ kind }) {
-  return (
-    <span className={`lp-portal lp-portal--${kind}`} aria-hidden="true">
-      <img className="lp-portal-base" src="/reading-plaza/portal.webp" width={640} height={280} alt="" />
-      <img className="lp-portal-swirl" src="/reading-plaza/portal-swirl.webp" width={384} height={384} alt="" />
-    </span>
-  );
-}
+import LandingBookshelf from "@/components/landing/LandingBookshelf";
 
 // Firebase 인증 오류 코드를 한국어 메시지로
 function authErrorMessage(code) {
@@ -110,41 +84,6 @@ export default function LandingPage() {
   const [inApp, setInApp] = useState(false);
   useEffect(() => {
     setInApp(isInAppBrowser());
-  }, []);
-
-  // 대문 무대 — 마우스를 따라 사진이 깊이(--depth)마다 조금씩 움직이게 마우스 자리를 -1~1로 적습니다(--mx · --my).
-  // 손가락 화면(올려놓기 없음)과 움직임 줄이기 기기에서는 적지 않습니다. 한 화면에 한 번만 적게 모읍니다(rAF).
-  const heroRef = useRef(null);
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || typeof window.matchMedia !== "function") return undefined;
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let mx = 0;
-    let my = 0;
-    const paint = () => {
-      frame = 0;
-      hero.style.setProperty("--mx", mx.toFixed(3));
-      hero.style.setProperty("--my", my.toFixed(3));
-    };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(paint); };
-    const onMove = (e) => {
-      if (!fine.matches || still.matches) return;
-      const r = hero.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-      my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-      queue();
-    };
-    const onLeave = () => { mx = 0; my = 0; queue(); };
-    hero.addEventListener("pointermove", onMove);
-    hero.addEventListener("pointerleave", onLeave);
-    return () => {
-      hero.removeEventListener("pointermove", onMove);
-      hero.removeEventListener("pointerleave", onLeave);
-      if (frame) cancelAnimationFrame(frame);
-    };
   }, []);
 
   // ── 로그인/회원가입 모달 접근성 ──
@@ -248,57 +187,20 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <section className="lp-hero" ref={heroRef} aria-labelledby="landing-title">
-        {/* ── 왼쪽 글: 꼬리표 · 제목 · 소개 ── */}
+      <section className="lp-hero" aria-labelledby="landing-title">
+        {/* ── 글: 꼬리표 · 제목 · 소개 ── */}
         <div className="lp-copy">
           <p className="lp-eyebrow">우리 학교 독서 공간</p>
           <h1 id="landing-title" className="lp-title">
             책이을, <span className="lp-title-line">함께 읽고 <span className="lp-mark">생각을 나누다</span></span>
           </h1>
           <p className="lp-lead">
-            열한 가지 독서 활동으로 생각을 나누고, 책 광장 · 교실 · 나만의 아지트에서 친구들과 함께 읽어요.
+            책장에서 책을 한 권 꺼내 보세요. 책이을에서 할 수 있는 일이 한 권에 하나씩 담겨 있어요.
           </p>
         </div>
 
-        {/* ── 오른쪽 무대: 사진 넷(일러스트 · 책 광장 · 교실 · 개인 아지트)과 포털 둘 — 누르는 곳은 없습니다 ── */}
-        {/* loading · sizes · srcSet을 src보다 먼저 적습니다 — 화면에서 새로 만들 때(다른 페이지에서 돌아올 때) 브라우저가
-            src를 먼저 받고 나서야 srcset을 알아 큰 그림을 한 번 더 받지 않게 */}
-        <div className="lp-stage">
-          <LandingPortal kind="a" />
-          <LandingPortal kind="b" />
-          <LandingShot kind="reading" index={0}>
-            <img
-              decoding="async"
-              sizes={LANDING_READING.sizes}
-              srcSet={LANDING_READING.srcSet}
-              src={LANDING_READING.src}
-              width={LANDING_READING.width}
-              height={LANDING_READING.height}
-              alt={LANDING_READING.alt}
-            />
-          </LandingShot>
-          {LANDING_SCENES.map((scene, i) => {
-            const image = landingSceneImage(scene.key);
-            return (
-              <LandingShot key={scene.key} kind={scene.key} index={i + 1}>
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  sizes={LANDING_SCENE_SIZES}
-                  srcSet={image.srcSet}
-                  src={image.src}
-                  width={scene.width}
-                  height={scene.height}
-                  alt={scene.alt}
-                />
-                <figcaption className="lp-cap">
-                  <strong>{scene.name}</strong>
-                  <span>{scene.desc}</span>
-                </figcaption>
-              </LandingShot>
-            );
-          })}
-        </div>
+        {/* ── 책장: 올리면 빠져나오고, 누르면 표지가 정면, 한 번 더 누르면 펼쳐집니다 ── */}
+        <LandingBookshelf onStart={() => switchMode("signup")} />
       </section>
     </main>
 

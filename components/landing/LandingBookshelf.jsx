@@ -1,28 +1,29 @@
 "use client";
 
 // =============================================================
-// 대문의 책장 (시안 · 선생님 요청 2026년 12월)
+// 대문의 책장 (선생님 요청 2026년 12월)
 // -------------------------------------------------------------
-// 책등이 보이게 꽂힌 책들 위로 마우스를 움직이면 그 책이 하나씩 빠져나오며 표지를 보이고(이웃은 옆으로 비킴),
-// 누르면 책이 꺼내져 가운데에서 펼쳐집니다(LandingBookDialog). 책 한 권 = 책이을의 기능 하나.
+// 책등이 보이게 꽂힌 책들 위로 마우스를 움직이면 그 책이 하나씩 빠져나오며 표지를 비스듬히 보이고(이웃은 옆으로
+// 비킴), 누르면 끝까지 돌아 앞표지가 완전히 정면을 보고, 한 번 더 누르면 책이 꺼내져 가운데에서 펼쳐집니다
+// (LandingBookDialog). 책 한 권 = 책이을의 기능 하나.
 //   · 셈(책 목록 · 자리 · 어느 책 위인가 · 스프링)은 lib/landingShelf.js, 모양은 ./landing-shelf.css
 //   · 움직임은 React 상태가 아니라 requestAnimationFrame + 스프링으로 DOM에 곧바로 적습니다(책마다 자리 x · 도는 각).
 //     움직이는 것은 transform뿐이고, 다 멈추면 루프도 멈춥니다.
 //   · 마우스는 책 하나하나가 아니라 책들이 선 칸(.ls-stage)이 받아 좌표로 책을 고릅니다 — 책이 빠져나오며 자리가
 //     바뀌어도 마우스 밑의 책이 떨리지 않게(shelfHit). 그래서 책의 단추는 마우스를 받지 않고(pointer-events: none)
 //     키보드 · 읽어 주는 기기만 받습니다.
-//   · 스치는 동안에는 비스듬히 빠져나오고(SHELF_TURN), 그 책 위에 머물면(SHELF_DWELL_MS) 끝까지 돌아 앞표지가
-//     정면을 봅니다(선생님 요청). 정면의 책은 이웃을 더 밀지 않고 조금 앞으로 나와 이웃을 살짝 덮습니다.
-//   · 책은 실물처럼 — 천 장정의 결 · 책등의 이름표와 돋은 띠 · 위에서 살짝 내려다보여 드러나는 종이(윗면).
-//     책마다 제 원근(.ls-eye)을 가져 겹치는 차례가 z-index 그대로입니다.
-//   · 마우스: 올리면 빠져나옴 → 누르면 펼침 / 손가락: 한 번 누르면 정면으로 → 한 번 더 누르면 펼침 /
-//     키보드: Tab · ← → 로 고르고 Enter로 펼침, Esc로 덮기
+//   · 세 걸음 — 올리면 비스듬히(SHELF_TURN) → 누르면 정면(SHELF_FRONT · 선생님 요청 "클릭하면 완전히 전면이
+//     드러나도록") → 한 번 더 누르면 펼침. 정면의 책은 이웃을 더 밀지 않고 조금 앞으로 나와 이웃을 살짝 덮습니다.
+//     손가락 · 키보드(Tab · ← → 로 고르고 Enter)도 같은 두 번 누르기입니다. Esc로 덮기.
+//   · 책마다 제 원근(.ls-eye)을 가져 겹치는 차례가 z-index 그대로입니다.
 //   · 움직임 줄이기 기기에서는 스프링 · 날아오기 없이 곧바로 바뀝니다.
+//   · 한때 '머물면 정면' · 실물 같은 천 장정 · 진짜 책장 사진판을 만들어 봤는데 이질감이 커서 걷었습니다
+//     (선생님 결정 · 2026년 12월 — 처음의 단순한 책 모양이 기준입니다).
 // =============================================================
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IconLogo } from "@/components/StatusIcons";
 import {
-  SHELF_BOOKS, SHELF_DWELL_MS, SHELF_EYE_HEIGHT, SHELF_FRONT, SHELF_LIFT_FRONT, SHELF_PERSPECTIVE,
+  SHELF_BOOKS, SHELF_FRONT, SHELF_LIFT_FRONT, SHELF_PERSPECTIVE,
   SHELF_PULL, SHELF_PULL_FRONT, SHELF_TURN,
   frontPose, shelfExtra, shelfHit, shelfLayout, shelfScale, springSettled, springStep,
 } from "@/lib/landingShelf";
@@ -56,8 +57,7 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
   const sim = useRef(null);
   if (!sim.current) sim.current = books.map((_, i) => ({ x: rest.xs[i], vx: 0, t: 0, vt: 0 }));
   const activeRef = useRef(-1);
-  const frontRef = useRef(false); // 고른 책이 정면을 보는가(머문 뒤)
-  const dwellRef = useRef(0);
+  const frontRef = useRef(false); // 고른 책이 정면을 보는가(누른 뒤)
   const openedRef = useRef(null);
   const scaleRef = useRef(1);
   const rafRef = useRef(0);
@@ -69,6 +69,7 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
   const quietFocusRef = useRef(false);
 
   const [active, setActiveState] = useState(-1);
+  const [front, setFrontState] = useState(false);
   const [scale, setScale] = useState(1);
   const [opened, setOpened] = useState(null);
 
@@ -140,30 +141,17 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
     }
   }, [paint, targets, tick]);
 
-  // 고른 책을 정면으로 — 곧바로(now) 또는 그 책 위에 머문 뒤
-  const faceFront = useCallback((now = false) => {
-    window.clearTimeout(dwellRef.current);
-    const turn = () => {
-      if (activeRef.current < 0 || frontRef.current) return;
-      frontRef.current = true;
-      kick();
-    };
-    if (now) turn();
-    else dwellRef.current = window.setTimeout(turn, SHELF_DWELL_MS);
-  }, [kick]);
-
+  // 책 고르기 — front가 참이면 그 책을 정면으로(누름), 아니면 비스듬히(올려놓음). 다른 책으로 옮기면 정면이 풀립니다.
   const setActive = useCallback((index, front = false) => {
-    if (activeRef.current === index) {
-      if (front && index >= 0) faceFront(true);
-      return;
-    }
-    window.clearTimeout(dwellRef.current);
+    const same = activeRef.current === index;
+    const nextFront = index >= 0 && (front || (same && frontRef.current));
+    if (same && nextFront === frontRef.current) return;
     activeRef.current = index;
-    frontRef.current = false;
+    frontRef.current = nextFront;
     setActiveState(index);
+    setFrontState(nextFront);
     kick();
-    if (index >= 0) faceFront(front);
-  }, [faceFront, kick]);
+  }, [kick]);
 
   // 움직임 줄이기 · 정리
   useEffect(() => {
@@ -173,7 +161,6 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
     mq.addEventListener?.("change", sync);
     return () => {
       mq.removeEventListener?.("change", sync);
-      window.clearTimeout(dwellRef.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     };
@@ -253,6 +240,12 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
     quietFocusRef.current = false;
   }, [opened]);
 
+  // 누름 — 첫 번째는 표지를 완전히 정면으로, 정면을 보는 책을 한 번 더 누르면 펼치기(마우스 · 손가락 · 키보드 같음)
+  const press = (index) => {
+    if (activeRef.current === index && frontRef.current) openBook(index);
+    else setActive(index, true);
+  };
+
   const onPointerMove = (e) => {
     pointerRef.current = e.pointerType || "mouse";
     if (e.pointerType === "touch" || openedRef.current) return;
@@ -269,9 +262,7 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
     touchedRef.current = true;
     const hit = hitAt(e.clientX);
     if (hit < 0) { setActive(-1); return; }
-    // 손가락은 올려놓기가 없으니 — 첫 번째는 정면으로 꺼내 보기, 한 번 더가 펼치기
-    if (pointerRef.current === "touch" && hit !== activeRef.current) { setActive(hit, true); return; }
-    openBook(hit);
+    press(hit);
   };
 
   const onKeyDown = (e, i) => {
@@ -305,10 +296,7 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
   return (
     <div
       className="ls"
-      style={{
-        "--ls-band": `${band}px`, "--ls-scale": scale, "--ls-half": `${half}px`,
-        "--ls-persp": `${SHELF_PERSPECTIVE}px`, "--ls-eye": `${SHELF_EYE_HEIGHT}px`,
-      }}
+      style={{ "--ls-band": `${band}px`, "--ls-scale": scale, "--ls-half": `${half}px`, "--ls-persp": `${SHELF_PERSPECTIVE}px` }}
     >
       <div className="ls-case" ref={caseRef}>
         <div className="ls-back">
@@ -339,15 +327,13 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
                 >
                   <div className="ls-eye" style={{ width: b.thick, height: b.height }}>
                     <div
-                      className={`ls-book ls-book--${b.look}`}
+                      className="ls-book"
                       ref={(el) => { bookRefs.current[i] = el; }}
                       style={{ "--c": b.color, "--ink": b.ink }}
                     >
-                      {/* 윗면 — 표지 사이로 보이는 종이 */}
-                      <span className="ls-top" style={{ height: b.depth }} aria-hidden="true" />
                       <span className="ls-spine" ref={(el) => { spineRefs.current[i] = el; }} aria-hidden="true">
-                        <span className="ls-spine-mark"><IconLogo size={17} /></span>
-                        <span className="ls-spine-title"><span>{b.name}</span></span>
+                        <span className="ls-spine-mark"><IconLogo size={18} /></span>
+                        <span className="ls-spine-title">{b.name}</span>
                         <span className="ls-spine-foot">책이을</span>
                       </span>
                       <span
@@ -362,9 +348,9 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
                         type="button"
                         className="ls-key"
                         ref={(el) => { keyRefs.current[i] = el; }}
-                        aria-label={`${b.name} — ${b.sub}. 책 펼치기`}
+                        aria-label={`${b.name} — ${b.sub}. 누르면 표지를 보고, 한 번 더 누르면 책을 펼칩니다`}
                         aria-haspopup="dialog"
-                        onClick={(e) => { e.stopPropagation(); openBook(i); }}
+                        onClick={(e) => { e.stopPropagation(); touchedRef.current = true; press(i); }}
                         onFocus={(e) => onFocus(e, i)}
                         onBlur={(e) => onBlur(e, i)}
                         onKeyDown={(e) => onKeyDown(e, i)}
@@ -385,10 +371,11 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
           <>
             <strong style={{ "--c": shown.color }}>{shown.name}</strong>
             <span>{shown.line}</span>
+            {front && <em className="ls-more">한 번 더 누르면 펼쳐져요</em>}
           </>
         ) : (
           <>
-            <span className="ls-hint ls-hint--mouse">책 위에 마우스를 올려 보세요. 머물면 표지가 보이고, 누르면 책이 펼쳐집니다.</span>
+            <span className="ls-hint ls-hint--mouse">책 위에 마우스를 올려 보세요. 누르면 표지가 보이고, 한 번 더 누르면 책이 펼쳐집니다.</span>
             <span className="ls-hint ls-hint--touch">책을 누르면 표지가 보이고, 한 번 더 누르면 펼쳐집니다.</span>
           </>
         )}
@@ -402,7 +389,7 @@ export default function LandingBookshelf({ books = SHELF_BOOKS, onStart = null }
           from={opened.from}
           getFrom={() => rectOf(opened.index)}
           onClosed={closed}
-          onStart={onStart}
+          onStart={onStart ? () => { closed(false); onStart(); } : null}
         />
       )}
     </div>

@@ -177,26 +177,20 @@ html[data-auth-pending] .site-footer {
   }
 }
 
-/* ── 대문(첫 화면 /) — 사진을 겹쳐 놓은 콜라주(선생님 요청 · 2026년 11월) ─────────────────────────────────
-   한때 화면을 넷으로 똑같이 나눴는데(1분면 = 지금까지의 대문 · 2~4분면 = 장면), 그림을 더 역동적으로 놓아 달라는
-   선생님 요청으로 바꿨습니다. 상단 바(.landing-top) 아래 .lp-hero가 왼쪽 글(.lp-copy)과 오른쪽 무대(.lp-stage)입니다.
-   - 무대의 사진 넷(일러스트 · 책 광장 · 교실 · 개인 아지트)은 크기 · 기울기를 달리해 겹치고, 앱의 포털 그림 둘이
-     그 사이를 잇습니다. 자리 · 폭은 무대의 %(--x · --y · --w)라 무대가 커지고 작아져도 모양이 같습니다.
-   - 차례: 기본(폰)은 사진이 한 줄에 하나씩 엇갈려 쌓이고, 700px 이상은 무대 한 판(가로:세로 1.1:1)이 글 아래,
-     960px 이상 · 가로로 긴 화면은 글과 무대가 나란히 한 화면에 섭니다. 조건은 lib/landingScenes.js의 sizes와
-     같아야 합니다(tests/unit/landingArt.test.mjs).
-   - 움직임: 들어올 때 차례로 떨어져 놓이고(lp-drop), 둥실 떠 있고(lp-bob), 마우스를 따라 깊이(--depth)마다 조금씩
-     움직이며(app/page.js가 --mx · --my를 적음), 올려놓은 사진은 반듯해지며 앞으로 나옵니다. 포털의 빛은 앱처럼 돕니다.
-     움직임 줄이기 기기에서는 모두 멈춥니다(맨 아래).
-   - 움직임마다 다른 칸이 맡습니다(.lp-shot 자리 · 마우스 → .lp-shot-in 들어오기 → .lp-shot-bob 둥실 → .lp-print
-     기울기 · 올려놓기) — 한 칸에 둘을 걸면 animation이 transform을 덮어써 다른 움직임이 멈춥니다. */
+/* ── 대문(첫 화면 /) — 책장(선생님 요청 · 2026년 12월) ─────────────────────────────────────────────────
+   한때 사진을 겹쳐 놓은 콜라주(2026년 11월 · 그 전에는 화면 4분할)였는데, 책장에 꽂힌 책을 꺼내 보는 대문으로
+   바꿨습니다. 상단 바(.landing-top) 아래 .lp-hero가 가운데 글(.lp-copy)과 책장입니다.
+   - 책장의 모양 · 움직임은 여기가 아니라 components/landing/landing-shelf.css(.ls-* · .lsc-* · .lso-*)에 있습니다
+     (화면 조각 components/landing/LandingBookshelf.jsx · LandingBookDialog.jsx · 셈 lib/landingShelf.js).
+   - 여기에는 대문의 바탕 · 상단 바 · 글(꼬리표 · 제목 · 소개)과 들어오는 움직임(lp-rise · lp-marker)만 둡니다.
+     움직임 줄이기 기기에서는 멈춥니다(맨 아래). */
 .landing {
   --lp-head: 72px;
   --lp-ink: #22322a;
   --lp-sub: #55625a;
   min-height: 100vh;
   min-height: 100dvh;
-  /* 기울인 사진의 모서리 · 마우스 따라 움직임이 가로 스크롤을 만들지 않게 */
+  /* 빠져나온 책의 그림자 따위가 가로 스크롤을 만들지 않게 */
   overflow-x: hidden;
   overflow-x: clip;
   background:
@@ -269,14 +263,15 @@ html[data-auth-pending] .site-footer {
   .landing-actions button { height: 44px; }
 }
 
-/* 첫 화면 — 기본은 한 줄(글 → 무대). 넓고 가로로 긴 화면은 아래 @media에서 둘이 나란히 */
+/* 첫 화면 — 글 아래 책장, 둘 다 가운데 */
 .lp-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 3.4vh, 36px);
   max-width: 1640px;
   margin: 0 auto;
-  padding: 12px 16px 44px;
+  padding: 6px 16px 44px;
 }
 
 .lp-copy {
@@ -284,8 +279,7 @@ html[data-auth-pending] .site-footer {
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  max-width: 640px;
-  margin: 0 auto;
+  max-width: 760px;
   text-align: center;
 }
 
@@ -312,8 +306,8 @@ html[data-auth-pending] .site-footer {
 }
 
 .lp-title {
-  margin-top: 18px;
-  font-size: clamp(31px, 8.4vw, 46px);
+  margin-top: 14px;
+  font-size: clamp(30px, 4.2vw, 50px);
   line-height: 1.16;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -321,7 +315,7 @@ html[data-auth-pending] .site-footer {
   word-break: keep-all; /* 낱말 가운데서 줄이 갈리지 않게(한글은 기본이 글자마다 갈림) */
   text-wrap: balance;
 }
-.lp-title-line { display: block; }
+.lp-title-line { display: inline; }
 /* '생각을 나누다' 아래 살구빛 형광펜 — 들어온 뒤 왼쪽부터 칠해집니다 */
 .lp-mark {
   background-image: linear-gradient(rgba(242, 176, 134, 0.55), rgba(242, 176, 134, 0.55));
@@ -335,8 +329,8 @@ html[data-auth-pending] .site-footer {
 }
 
 .lp-lead {
-  margin-top: 16px;
-  max-width: 31em;
+  margin-top: 12px;
+  max-width: 36em;
   font-size: 16px;
   line-height: 1.7;
   color: var(--lp-sub);
@@ -349,227 +343,6 @@ html[data-auth-pending] .site-footer {
 .lp-copy > :nth-child(2) { animation-delay: 0.08s; }
 .lp-copy > :nth-child(3) { animation-delay: 0.16s; }
 
-/* ── 무대: 사진 넷과 포털 둘. 기본(폰)은 한 줄에 하나씩 엇갈려 쌓기 ── */
-.lp-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 6px 2px 0;
-  container: lp-stage / inline-size; /* 사진 이름 · 설명의 글자 크기는 무대 폭(cqw)을 따릅니다 */
-}
-
-/* 사진마다: 기울기(--tilt) · 겹침 차례(--z) · 마우스 따라 움직이는 깊이(--depth) · 들어올 때 도는 각(--spin) ·
-   둥실의 빠르기(--bob) · 붙인 테이프의 색과 기울기. 자리(--x · --y · --w)는 무대 한 판일 때만(700px 이상) */
-/* 겹침 차례(--z): 겹친 자리에서 위쪽 사진이 앞 — 아래 사진의 윗가장자리(벽 · 천장)가 가려지고, 위 사진의 이름표와
-   교실 오른쪽의 '나의 아지트로' 포털은 늘 보이게(한때 차례대로 쌓았더니 교실이 책 광장의 이름표를 가렸음 · 실측).
-   함께 책 읽는 일러스트는 맨 앞 — 선생님 요청으로 키워 책 광장의 왼쪽 끝을 살짝 덮습니다(친구들이 가리지 않게). */
-.lp-shot--reading   { --tilt: -2.5deg; --z: 5; --depth: 0.5; --spin: -8deg; --bob: 7.5s; --tape: rgba(162, 205, 214, 0.75); --tape-tilt: 3deg; }
-.lp-shot--plaza     { --tilt: 1.8deg;  --z: 4; --depth: 1;   --spin: 7deg;  --bob: 8.5s; --tape: rgba(242, 183, 140, 0.75); --tape-tilt: -4deg; }
-.lp-shot--classroom { --tilt: -1.8deg; --z: 3; --depth: 1.5; --spin: -6deg; --bob: 7s;   --tape: rgba(178, 212, 168, 0.8);  --tape-tilt: 2deg; }
-.lp-shot--hideout   { --tilt: 2.4deg;  --z: 2; --depth: 2;   --spin: 8deg;  --bob: 9s;   --tape: rgba(239, 203, 126, 0.72); --tape-tilt: -3deg; }
-
-.lp-shot {
-  position: relative;
-  z-index: var(--z, 1);
-  width: 90%;
-}
-.lp-shot + .lp-shot { margin-top: 12px; } /* 테이프(위로 10px)가 앞 사진에 덮이지 않을 만큼 */
-.lp-shot--reading { align-self: center; width: 94%; }
-.lp-shot--plaza,
-.lp-shot--hideout { align-self: flex-start; }
-.lp-shot--classroom { align-self: flex-end; }
-
-.lp-shot-in {
-  animation: lp-drop 0.95s cubic-bezier(0.2, 0.9, 0.25, 1.06) both;
-  animation-delay: calc(0.25s + var(--i, 0) * 0.13s);
-}
-.lp-shot-bob {
-  animation: lp-bob var(--bob, 8s) ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * -1.9s); /* 사진마다 다른 박자로 — 함께 오르내리면 판 하나처럼 보입니다 */
-}
-
-/* 사진 한 장 — 따뜻한 흰 인화지 테두리 · 아래 이름표 · 위에 붙인 테이프 */
-.lp-print {
-  position: relative;
-  margin: 0;
-  padding: clamp(5px, 1.15cqw, 11px);
-  padding-bottom: 0;
-  border: 1px solid rgba(46, 36, 26, 0.07);
-  border-radius: 6px;
-  background: #fffdf8;
-  box-shadow: 0 1px 2px rgba(46, 36, 26, 0.08), 0 16px 34px -14px rgba(46, 36, 26, 0.38);
-  rotate: var(--tilt, 0deg);
-  transition:
-    rotate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.45s;
-}
-.lp-shot--reading .lp-print { padding-bottom: clamp(5px, 1.15cqw, 11px); } /* 이름표가 없는 일러스트 */
-.lp-print img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 3px;
-  background: #dfe6d8; /* 그림이 오기 전 자리 */
-}
-.lp-shot--reading .lp-print img { background: #fff; }
-.lp-print::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  top: -10px;
-  left: 50%;
-  width: 28%;
-  max-width: 128px;
-  height: 22px;
-  translate: -50% 0;
-  rotate: var(--tape-tilt, -3deg);
-  background: var(--tape, rgba(242, 183, 140, 0.75));
-  clip-path: polygon(0 14%, 3% 0, 97% 6%, 100% 32%, 98% 100%, 2% 92%);
-}
-
-.lp-cap {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0.62em 0.25em 0.8em;
-  text-align: left;
-}
-.lp-cap strong {
-  font-family: var(--font-serif);
-  font-size: clamp(14px, 2cqw, 19px);
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--lp-ink);
-}
-.lp-cap span {
-  font-size: clamp(11.5px, 1.45cqw, 14px);
-  line-height: 1.45;
-  color: #5d6a60;
-  word-break: keep-all;
-}
-
-/* 올려놓으면 반듯해지며 앞으로(손가락 화면은 누른 뒤 그대로 남아 빼 둡니다) */
-@media (hover: hover) {
-  .lp-shot:hover { z-index: 9; }
-  .lp-shot:hover .lp-print {
-    rotate: 0deg;
-    scale: 1.045;
-    box-shadow: 0 2px 4px rgba(46, 36, 26, 0.08), 0 28px 50px -18px rgba(46, 36, 26, 0.45);
-  }
-}
-
-/* 포털 — 앱의 포털 그림 위에 동그란 빛을 납작하게 눌러 돌립니다(아지트의 '돌아가는 포털'과 같은 셈 · hideout.css).
-   뒤에 은은한 빛. 무대 한 판일 때만 보입니다(폰에서는 사진만). */
-.lp-portal {
-  display: none;
-  position: absolute;
-  z-index: 0;
-  left: var(--px);
-  top: var(--py);
-  width: var(--pw, 16%);
-  aspect-ratio: 640 / 280;
-  pointer-events: none;
-}
-.lp-portal::before {
-  content: "";
-  position: absolute;
-  inset: -45% -20%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(110, 214, 196, 0.42), rgba(110, 214, 196, 0));
-  animation: lp-glow 3.6s ease-in-out infinite;
-}
-.lp-portal img {
-  position: absolute;
-  display: block;
-  max-width: none;
-}
-.lp-portal-base {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.lp-portal-swirl {
-  left: 25%;
-  top: 50%;
-  width: 50%;
-  height: auto;
-  aspect-ratio: 1;
-  opacity: 0.92;
-  transform: translateY(-50%) scaleY(0.5) rotate(0deg);
-  animation: lp-swirl 7s linear infinite;
-}
-.lp-portal--a { --px: 26%; --py: 31.5%; --pw: 16%; }
-.lp-portal--b { --px: 9%; --py: 89%; --pw: 18%; }
-
-/* ── 무대 한 판(700px 이상): 사진을 무대의 %로 놓고 겹칩니다. 글은 그 위(좁은 화면) 또는 왼쪽(넓은 화면) ── */
-@media (min-width: 700px) {
-  .lp-stage {
-    display: block;
-    width: min(100%, 860px);
-    margin: 0 auto;
-    aspect-ratio: 1.1 / 1;
-    padding: 0;
-  }
-  .lp-shot,
-  .lp-shot + .lp-shot {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--w);
-    margin: 0;
-    translate: calc(var(--mx, 0) * var(--depth, 1) * 12px) calc(var(--my, 0) * var(--depth, 1) * 9px);
-    transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
-  }
-  .lp-shot--reading   { --x: 0%;  --y: 3%;  --w: 48%; --tilt: -3.5deg; }
-  .lp-shot--plaza     { --x: 46%; --y: 2%;  --w: 54%; --tilt: 2.2deg; }
-  .lp-shot--classroom { --x: 3%;  --y: 41%; --w: 53%; --tilt: -2.4deg; }
-  .lp-shot--hideout   { --x: 51%; --y: 53%; --w: 45%; --tilt: 3deg; }
-  .lp-portal {
-    display: block;
-    translate: calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px);
-    transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
-  }
-  /* 무대가 좁으면(작은 노트북 · 좁은 태블릿) 이름만 — 설명이 두세 줄로 접혀 사진이 길어지면 아래 사진 · 포털과 겹칩니다(실측 1024 × 768) */
-  @container lp-stage (max-width: 719px) {
-    .lp-cap span { display: none; }
-  }
-}
-
-/* ── 넓고 가로로 긴 화면(960px 이상 · 가로가 세로의 1.25배 이상): 글(왼쪽)과 무대(오른쪽)가 한 화면에 ──
-   무대는 남는 높이에 맞춰 줄어듭니다(가로:세로 1.1:1). 아주 낮은 창에서는 480px을 지키고 페이지가 조금 구릅니다. */
-@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
-  .lp-hero {
-    grid-template-columns: minmax(360px, 0.8fr) minmax(0, 1.2fr);
-    align-items: center;
-    column-gap: clamp(28px, 3.6vw, 72px);
-    min-height: calc(100vh - var(--lp-head));
-    min-height: calc(100dvh - var(--lp-head));
-    padding: 0 clamp(24px, 3vw, 48px) clamp(20px, 3vh, 36px);
-  }
-  .lp-copy {
-    align-items: flex-start;
-    max-width: 600px;
-    margin: 0;
-    padding-bottom: 4vh;
-    text-align: left;
-  }
-  .lp-title { font-size: clamp(36px, 3.7vw, 64px); }
-  .lp-lead { font-size: clamp(16px, 1.15vw, 18.5px); }
-  .lp-stage {
-    width: min(100%, max(480px, calc((100vh - var(--lp-head) - 48px) * 1.1)));
-    width: min(100%, max(480px, calc((100dvh - var(--lp-head) - 48px) * 1.1)));
-    margin: 0 0 0 auto;
-  }
-}
-
-/* 폰: 상단 바를 조금 낮게 · 로고 글자를 조금 작게 */
-@media (max-width: 699px) {
-  .landing { --lp-head: 64px; }
-  .landing-logo { font-size: 20px; }
-}
-
 @keyframes lp-rise {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
@@ -578,34 +351,10 @@ html[data-auth-pending] .site-footer {
   from { background-size: 0% 0.32em; }
   to { background-size: 100% 0.32em; }
 }
-@keyframes lp-drop {
-  from { opacity: 0; transform: translateY(42px) rotate(var(--spin, 6deg)) scale(0.92); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes lp-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
-}
-@keyframes lp-swirl {
-  to { transform: translateY(-50%) scaleY(0.5) rotate(360deg); }
-}
-@keyframes lp-glow {
-  0%, 100% { opacity: 0.55; scale: 0.94; }
-  50% { opacity: 1; scale: 1.06; }
-}
-
-/* 움직임을 줄여 달라고 한 기기 — 들어오기 · 둥실 · 형광펜 · 포털의 빛 · 마우스 따라 움직임을 모두 멈춥니다(기울기는 그대로) */
+/* 움직임을 줄여 달라고 한 기기 — 글이 떠오르는 움직임 · 형광펜을 멈춥니다(책장은 landing-shelf.css가 따로) */
 @media (prefers-reduced-motion: reduce) {
   .lp-copy > *,
-  .lp-mark,
-  .lp-shot-in,
-  .lp-shot-bob,
-  .lp-portal::before,
-  .lp-portal-swirl { animation: none; }
-  .lp-shot,
-  .lp-shot + .lp-shot,
-  .lp-portal { translate: none; transition: none; }
-  .lp-print { transition: none; }
+  .lp-mark { animation: none; }
 }
 
 .btn-outline {

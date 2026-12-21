@@ -1,7 +1,7 @@
 // 대문의 책장 — 자리 셈과 책 목록(lib/landingShelf.js)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   SHELF_BOOKS, SHELF_GAP, SHELF_TURN,
   bookFootprint, flyStart, frontPose, frontZoom, shelfExtra, shelfHit, shelfLayout, shelfScale, springSettled, springStep,
@@ -21,6 +21,16 @@ test("책 목록 — 열쇠가 겹치지 않고, 이름은 화면의 낱말 그�
     const text = [b.name, b.sub, b.line, b.desc, b.caption, ...b.points].join(" ");
     assert.ok(!/책나눔|책 봄|독서 광장|내 서재/.test(text), b.key);
   }
+});
+
+test("대문 — 책장을 쓰고, 걷어 낸 것(콜라주 · 시안 화면 · 사진판)이 남아 있지 않다", () => {
+  const page = readFileSync("app/page.js", "utf8");
+  assert.ok(page.includes("LandingBookshelf"));
+  for (const gone of ["lp-stage", "LandingShot", "landingScenes"]) assert.ok(!page.includes(gone), gone);
+  for (const f of ["app/shelf-preview", "app/shelf-photo-preview", "lib/landingPhotoShelf.js", "lib/landingScenes.js"]) assert.ok(!existsSync(f), f);
+  // 책 모양은 처음의 단순한 책 — 실물 흉내(천 결 · 금박)는 걷었습니다(선생님 결정)
+  const css = readFileSync("components/landing/landing-shelf.css", "utf8");
+  for (const gone of ["--ls-noise", "--ls-gilt", "feTurbulence", ".lps-"]) assert.ok(!css.includes(gone), gone);
 });
 
 test("책이 차지하는 폭 — 꽂혀 있으면 두께, 돌면 표지가 드러난다", () => {
